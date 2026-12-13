@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Practice Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study companion for a bus ride; short, clear, Spanish explanations.
+   IDEA: an exam answer sheet: drop-out orange ruling, bubbles A–D you fill in with a pencil.
+   PICTURE: the question card itself with big bubble options; the header band is the sheet's printed top.
+   COLOUR and TYPE: white sheet, orange-red ruling ink, graphite fill; Atkinson Hyperlegible (made for legibility).
+   LAYOUT: one phone column, max 680px; header band full width; thumb-reachable Next button. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141518);--ink:light-dark(#1d1d1f,#efeee9);--mute:light-dark(#66666c,#a4a4ab);
+--rule:light-dark(#d9502a,#ff8a5c);--line:light-dark(#f2cdbf,#4a3128);--soft:light-dark(#fff3ee,#22191a);
+--ok:light-dark(#1d7f46,#4fd08a);--okbg:light-dark(#e6f5ec,#13291d);--bad:light-dark(#c0282d,#ff6b6b);--badbg:light-dark(#fdeaea,#2e1517);
+--graph:light-dark(#2b2b2e,#e9e7e1);--onrule:light-dark(#fff,#1a1210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rule);outline-offset:2px}
+.top{background:var(--rule);color:var(--onrule);padding:18px max(5vw,16px) 20px}
+.top .in,.wrap{max-width:680px;margin:0 auto}
+.top h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.top p{margin:0;opacity:.9;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:rgb(255 255 255 / .16);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(22px,6vw,30px);line-height:1.1}
+.stat span{font-size:13px;opacity:.9}
+.wrap{padding:20px max(4vw,16px) 120px}
+h2{font-size:20px;margin:26px 0 10px}
+.modes{display:grid;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:64px}
+.mode .n{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--rule);color:var(--rule);display:grid;place-items:center;font-weight:700}
+.mode b{display:block}.mode small{color:var(--mute);font-size:14px}
+.mode:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--graph);border-color:var(--graph);color:var(--bg)}
+.chip em{font-style:normal;opacity:.7;font-size:13px;margin-left:4px}
+.link{background:none;border:0;color:var(--rule);font-weight:700;padding:10px 0;min-height:44px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;background:var(--rule);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.q{font-size:clamp(21px,5.4vw,26px);line-height:1.35;margin:10px 0 18px;font-weight:700}
+.blank{display:inline-block;width:3.2em;border-bottom:3px solid var(--rule);margin:0 2px;vertical-align:baseline}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:58px;font-size:18px}
+.bub{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--rule);color:var(--rule);display:grid;place-items:center;font-size:14px;font-weight:700;transition:background .15s}
+.opt.pick .bub{background:var(--graph);border-color:var(--graph);color:var(--bg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.opt:disabled{cursor:default}
+.exp{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft);border-left:5px solid var(--rule);font-size:16px}
+.exp b{display:block;margin-bottom:2px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.dock .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:54px;border-radius:14px;border:0;background:var(--rule);color:var(--onrule);font-weight:700;font-size:18px}
+.btn.ghost{flex:none;background:var(--soft);color:var(--ink);border:2px solid var(--line);padding:0 18px}
+.btn:disabled{opacity:.4;cursor:default}
+.score{font-size:clamp(52px,16vw,84px);font-weight:700;line-height:1;color:var(--rule);margin:10px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 10px;align-items:center;margin:10px 0;font-size:15px}
+.row .t{grid-column:1/-1;display:flex;justify-content:space-between}
+.row .bar{margin:0;grid-column:1/-1}
+.rev{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:16px}
+.rev .yo{color:var(--bad)}.rev .ok{color:var(--ok);font-weight:700}
+.rev p{margin:4px 0}.rev small{color:var(--mute)}
+.th h3{font-size:19px;margin:24px 0 6px;color:var(--rule)}
+.th p,.th li{font-size:17px}.th ul{padding-left:20px;margin:6px 0}.th li{margin:5px 0}
+.th .ex{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:16px}
+.tlist{display:grid;gap:8px}.tlist .mode{min-height:56px}
+.lvl{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px solid var(--rule);border-radius:14px;padding:14px 16px}
+.lvl b{display:block;font-size:19px}.lvl small{color:var(--mute);font-size:14px}
+.dots{display:flex;gap:6px;flex:none}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--rule)}.dots i.on{background:var(--rule)}
+.up{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:12px;padding:10px 14px}
+.exl{list-style:none;padding:0}.exl li{border-bottom:1px solid var(--line);padding:8px 0}.exl span{color:var(--mute);font-size:15px}
+textarea{width:100%;margin-top:10px;font:16px/1.4 ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);word-break:break-all}
+textarea:focus{outline:3px solid var(--rule)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{flex:none;background:var(--onrule);color:var(--rule);font-weight:700;border-radius:999px;padding:6px 12px;font-size:15px}
+.xpb{height:10px;border-radius:9px;background:rgb(255 255 255 / .25);overflow:hidden;margin-top:14px}.xpb i{display:block;height:100%;background:var(--onrule)}
+.small{font-size:13px!important;margin-top:4px!important}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{background:none;border:0;min-height:58px;font-size:15px;color:var(--mute);font-weight:700}
+.nav button[aria-current=true]{color:var(--rule);box-shadow:inset 0 3px 0 var(--rule)}
+.unit{margin:20px 0 8px}.uhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--rule);color:var(--onrule);border-radius:14px;padding:12px 16px}
+.uhead b{display:block;font-size:18px}.uhead small{font-size:13px;opacity:.9}
+.skip{flex:none;background:var(--onrule);color:var(--rule);border:0;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:700;font-size:14px}
+.path{display:flex;flex-direction:column;align-items:center;padding:18px 0 6px}
+.step{display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x));margin-bottom:14px;max-width:200px;text-align:center}
+.node{width:68px;height:68px;border-radius:50%;border:0;background:var(--line);color:var(--mute);font-size:24px;font-weight:700;box-shadow:0 6px 0 light-dark(#d9b3a5,#2d1f1a)}
+.node:not(:disabled){background:var(--soft);color:var(--rule);border:3px solid var(--rule)}
+.node.ok{background:var(--rule);color:var(--onrule);border:0;box-shadow:0 6px 0 light-dark(#9e3418,#b3502e)}
+.node.gold{background:#e0a400;box-shadow:0 6px 0 #a87b00;color:#fff}
+.node.cp{border-radius:22px}
+.node.cur{background:var(--rule);color:var(--onrule);animation:pulse 1.6s infinite}
+.node:disabled{cursor:default}
+@keyframes pulse{0%,100%{outline:0 solid transparent}50%{outline:8px solid light-dark(#f6c6b5,#5a2d20)}}
+.lbl{font-size:14px;margin-top:10px;line-height:1.3}.lbl em{display:block;font-style:normal;color:var(--rule);font-weight:700}
+.fl{display:block;font-weight:700;margin:12px 0 6px}
+input#nm,input#pin{width:100%;font:18px inherit;font-family:inherit;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:54px}
+input#nm:focus,input#pin:focus{outline:3px solid var(--rule)}
+.up.no{background:var(--badbg);color:var(--bad)}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p>Cargando preguntas…</p></div></div>
+<script>
+{
+const T={
+ten:"Tiempos básicos",per:"Present perfect",nar:"Narrativos y used to",fut:"Futuro",mod:"Modales",con:"Condicionales y wishes",
+pas:"Voz pasiva y causativa",rep:"Reported speech",rel:"Relative clauses",ger:"Gerundios e infinitivos",
+art:"Artículos, sustantivos, cantidades",adj:"Pronombres, adjetivos, adverbios",tag:"Tags, conectores, phrasal verbs",voc:"Vocabulario y situaciones"};
+/* [tema, pregunta, [correcta, distractores...], explicación] */
+const B=[
+["ten","She ___ to work by bus every day.",["takes","is taking","take","taking"],"Rutina → present simple. Con he/she/it el verbo lleva -s."],
+["ten","Look! It ___ outside.",["is snowing","snows","snowed","has snow"],"\"Look!\" indica algo que pasa ahora → present continuous."],
+["ten","___ you go to the cinema last weekend?",["Did","Do","Have","Were"],"\"Last weekend\" = pasado terminado → pregunta con did + verbo base."],
+["ten","I ___ my keys. I can't find them anywhere.",["have lost","am losing","lose","had lose"],"Acción pasada con resultado ahora (no las encuentro) → present perfect."],
+["ten","We ___ Paris in 2019.",["visited","have visited","visit","are visiting"],"Fecha concreta del pasado (2019) → past simple, nunca present perfect."],
+["ten","He doesn't ___ meat.",["eat","eats","eating","ate"],"Después de doesn't/don't va el verbo en forma base."],
+["ten","Look at those clouds. It ___ rain.",["is going to","will to","goes to","is go to"],"Predicción con evidencia visible → going to."],
+["ten","What ___ you doing at the moment?",["are","do","does","have"],"\"At the moment\" → present continuous: are + -ing."],
+["ten","I ___ to Japan. It's my dream to go one day.",["have never been","never have been","have never go","am never been"],"Experiencia de vida → present perfect: have + never + been."],
+["ten","They ___ a lot of photos on holiday.",["took","taked","have took","take"],"Take es irregular: take – took – taken."],
+["ten","I usually drink tea, but today I ___ coffee.",["am drinking","drink","drinks","drank"],"Contraste: usually (hábito, simple) vs. today (ahora, continuous)."],
+["ten","How long ___ you known her?",["have","did","are","do"],"How long + present perfect para algo que empezó en el pasado y sigue."],
+["ten","Where ___ you born?",["were","was","did","are"],"Born se usa con to be en pasado: Where were you born?"],
+["ten","I ___ this film. Let's watch another one.",["have already seen","already see","am already seeing","had already see"],"Already + present perfect: ya lo vi (resultado presente)."],
+["ten","She ___ like horror films. She thinks they're stupid.",["doesn't","don't","isn't","not"],"Negativo de present simple con she: doesn't + verbo base."],
+
+["per","I've lived here ___ 2015.",["since","for","from","ago"],"Since + punto de inicio (2015, Monday, I was a child)."],
+["per","She has worked here ___ ten years.",["for","since","during","ago"],"For + periodo de tiempo (ten years, two weeks)."],
+["per","Have you finished your homework ___?",["yet","already","just","since"],"Yet va al final en preguntas y negativas."],
+["per","I've ___ had lunch, so I'm not hungry.",["just","yet","ever","since"],"Just = hace un momento. Va entre have y el participio."],
+["per","I'm tired because I ___ all morning.",["have been running","run","am run","had run"],"Actividad continuada reciente con efecto visible → present perfect continuous."],
+["per","How many emails ___ today?",["have you written","have you been writing","did you wrote","are you writing"],"Con cantidades (how many) se usa present perfect simple, no continuous."],
+["per","She ___ for the bus for twenty minutes, and it still hasn't arrived.",["has been waiting","waited","is waited","has waiting"],"Acción que empezó antes y sigue ahora, énfasis en duración → present perfect continuous."],
+["per","When the police arrived, the thief ___.",["had already escaped","has already escaped","already escapes","was escape"],"Acción anterior a otra en el pasado → past perfect (had + participio)."],
+["per","I didn't recognise him because he ___ a lot.",["had changed","has changed","changes","was change"],"Cambió antes del momento pasado en que lo vi → past perfect."],
+["per","I saw him two days ___.",["ago","since","for","yet"],"Ago va después del periodo y con past simple: two days ago."],
+["per","Have you ___ been to Cusco?",["ever","yet","already","since"],"Ever en preguntas sobre experiencias: Have you ever…?"],
+["per","They haven't called me ___.",["yet","already","just","ever"],"Yet al final de oraciones negativas: todavía no."],
+["per","I ___ him since we were at school.",["have known","know","knew","am knowing"],"Since + present perfect. Know es verbo de estado: no va en continuous."],
+
+["nar","I ___ TV when the phone rang.",["was watching","watched","had watched","am watching"],"Acción en progreso (past continuous) interrumpida por otra corta (past simple)."],
+["nar","While she ___ dinner, she cut her finger.",["was cooking","cooked","has cooked","cooks"],"While + past continuous para la acción de fondo."],
+["nar","By the time we got to the cinema, the film ___.",["had started","started","has started","was start"],"Empezó antes de que llegáramos → past perfect."],
+["nar","He was exhausted because he ___ for hours.",["had been working","has been working","works","was work"],"Duración de una acción antes de un momento pasado → past perfect continuous."],
+["nar","When I was a child, I ___ play football every afternoon.",["used to","use to","am used to","was used"],"Hábito pasado que ya no ocurre → used to + verbo."],
+["nar","I didn't ___ like vegetables, but now I love them.",["use to","used to","using to","uses to"],"Con didn't se escribe use to (sin -d)."],
+["nar","___ you use to live in Lima?",["Did","Were","Do","Had"],"Pregunta con used to: Did you use to…?"],
+["nar","Every summer, my grandfather ___ take us fishing.",["would","will","was","has"],"Would + verbo = hábito pasado repetido (solo para acciones)."],
+["nar","I ___ have long hair when I was younger.",["used to","would","was used","am used to"],"Para estados (have, be, like) solo used to; would no sirve."],
+["nar","The sun ___ and the birds were singing when we left.",["was shining","has shone","shines","had shine"],"Descripción de la escena de fondo → past continuous."],
+["nar","They ___ married for ten years when they had their first child.",["had been","have been","were being","are"],"Duración hasta un momento del pasado → past perfect."],
+["nar","She ___ the door, turned off the lights and went to bed.",["locked","was locking","had been locking","has locked"],"Secuencia de acciones terminadas una tras otra → past simple."],
+
+["fut","This time tomorrow, I ___ on a beach.",["will be lying","will have lain","lie","am lie"],"Acción en progreso en un momento futuro → future continuous."],
+["fut","By 2030, scientists ___ a cure.",["will have found","will be finding","have found","found"],"By + momento futuro, acción terminada antes → future perfect."],
+["fut","I'll call you as soon as I ___ home.",["get","will get","got","am going to get"],"Tras as soon as, when, before, until, unless… se usa presente, no will."],
+["fut","We won't go out unless it ___ raining.",["stops","will stop","doesn't stop","stopped"],"Unless = if not. Ya es negativo y va con presente."],
+["fut","The sky is clear, so it's ___ to rain today.",["unlikely","likely","sure","certain"],"Cielo despejado → poco probable: unlikely to."],
+["fut","\"This box is heavy.\" \"Don't worry, I ___ help you.\"",["will","am going to","would","shall to"],"Decisión u ofrecimiento espontáneo → will."],
+["fut","I've bought the tickets. We ___ see the match on Saturday.",["are going to","will","would","shall"],"Plan ya decidido → going to."],
+["fut","By the time you arrive, I ___ dinner.",["will have cooked","will cook","cook","am cooking"],"Terminada antes de un momento futuro → future perfect."],
+["fut","Before she ___, she will say goodbye.",["leaves","will leave","left","is going to leave"],"Before es conector de tiempo futuro → presente simple."],
+["fut","Don't call me at 9. I ___ a meeting then.",["will be having","will have had","have","had"],"En progreso a esa hora → future continuous."],
+["fut","She ___ pass the exam. She has studied a lot.",["is likely to","likely","is likely","likes to"],"Probable: be likely to + verbo."],
+["fut","Take an umbrella in case it ___.",["rains","will rain","rained","raining"],"In case también va con presente para hablar del futuro."],
+["fut","I'm not sure, but I ___ go to the party. It depends on work.",["could","must","have to","will definitely"],"Posibilidad futura incierta → could / might / may."],
+
+["mod","When I was five, I ___ swim.",["could","can","must","should"],"Habilidad general en el pasado → could."],
+["mod","You ___ smoke here. It's forbidden.",["mustn't","don't have to","needn't","shouldn't to"],"Prohibición → mustn't. (Don't have to = no es necesario.)"],
+["mod","Tomorrow is Sunday, so I ___ get up early.",["don't have to","mustn't","can't","shouldn't to"],"Falta de obligación → don't have to."],
+["mod","You look tired. You ___ go to bed.",["should","must to","ought","can't"],"Consejo → should + verbo base (ought necesita to)."],
+["mod","She's been working all day. She ___ be exhausted.",["must","can't","should","has"],"Deducción casi segura (positiva) → must."],
+["mod","That ___ be John. He's in London this week.",["can't","mustn't","must","should"],"Deducción negativa segura → can't (no mustn't)."],
+["mod","I'm not sure where she is. She ___ be at the library.",["might","must","can't","has to"],"Posibilidad, no certeza → might / may / could."],
+["mod","He ___ have left already. His car isn't here.",["must","can't","should","ought"],"Deducción sobre el pasado → must have + participio."],
+["mod","She ___ have seen me. She was looking the other way.",["can't","must","should","would"],"Deducción negativa sobre el pasado → can't have + participio."],
+["mod","You ___ to apologise to her.",["ought","should","must","have got"],"Ought siempre va seguido de to: ought to apologise."],
+["mod","In my country, you ___ wear a seatbelt. It's the law.",["have to","don't have to","might","could"],"Obligación externa (ley, reglas) → have to."],
+["mod","___ I open the window? It's very hot.",["Could","Must","Should to","Ought"],"Pedir permiso con cortesía → Could / Can / May I…?"],
+["mod","I failed the exam. I ___ have studied more.",["should","must","can","would to"],"Arrepentimiento → should have + participio."],
+["mod","The test was hard, but I ___ finish it on time.",["was able to","can","am able","could to"],"Logro en una ocasión concreta del pasado → was able to / managed to."],
+
+["con","If you heat ice, it ___.",["melts","melted","would melt","has melted"],"Zero conditional (verdad general): if + presente, presente."],
+["con","If it rains tomorrow, we ___ at home.",["will stay","would stay","stayed","stay would"],"First conditional (posible real): if + presente, will + verbo."],
+["con","If I ___ rich, I would travel around the world.",["were","am","will be","have been"],"Second conditional (hipotético): if + pasado (were para todas las personas)."],
+["con","If I had studied harder, I ___ the exam.",["would have passed","would pass","will pass","passed"],"Third conditional (pasado irreal): if + past perfect, would have + participio."],
+["con","What would you do if you ___ a million dollars?",["won","win","will win","had won"],"Second conditional: if + past simple."],
+["con","If she ___ earlier, she wouldn't have missed the train.",["had left","left","has left","would leave"],"Third conditional: if + had + participio."],
+["con","I wish I ___ speak French.",["could","can","will","am able"],"Deseo sobre el presente → wish + pasado (could)."],
+["con","I wish I ___ so much yesterday. I feel sick.",["hadn't eaten","didn't eat","haven't eaten","wouldn't eat"],"Arrepentimiento del pasado → wish + past perfect."],
+["con","If only I ___ more free time now!",["had","have","will have","would had"],"If only = I wish. Presente → verbo en pasado."],
+["con","You ___ have told me earlier! Now it's too late.",["should","must","can","would to"],"Reproche sobre el pasado → should have + participio."],
+["con","Unless you hurry, you ___ the bus.",["will miss","would miss","miss","missed"],"Unless (= if not) funciona como first conditional."],
+["con","If I were you, I ___ accept that job.",["would","will","am","did"],"Consejo con If I were you → would."],
+["con","I wish my neighbours ___ making so much noise.",["would stop","will stop","stop","are stopping"],"Queja sobre una conducta de otros → wish + would."],
+
+["pas","This bridge ___ in 1950.",["was built","built","has built","is building"],"Pasiva en pasado: was/were + participio."],
+["pas","English ___ all over the world.",["is spoken","speaks","is speaking","spoke"],"Pasiva en presente: is/are + participio."],
+["pas","The results ___ next week by the committee.",["will be announced","will announce","are announcing","announced"],"Pasiva en futuro: will be + participio."],
+["pas","My bike ___. I can't find it anywhere.",["has been stolen","has stolen","was stealing","is stealing"],"Pasiva en present perfect: has/have been + participio."],
+["pas","The room ___ at the moment.",["is being cleaned","is cleaning","cleans","has cleaned"],"Pasiva en continuo: is being + participio."],
+["pas","I ___ my hair cut yesterday.",["had","made","did","was"],"Causativa: have + objeto + participio (alguien lo hizo por mí)."],
+["pas","We're going to get our house ___.",["painted","paint","to paint","painting"],"Causativa: get + objeto + participio."],
+["pas","She ___ her car repaired every year.",["gets","makes","does","takes"],"Causativa: get/have something done."],
+["pas","The letter ___ before I arrived.",["had been sent","had sent","has been sent","was sending"],"Pasiva en past perfect: had been + participio."],
+["pas","Romeo and Juliet ___ by Shakespeare.",["was written","wrote","has written","is writing"],"La obra recibe la acción → pasiva; by indica quién la hizo."],
+["pas","A new hospital ___ in our town right now.",["is being built","is building","builds","has built"],"Proceso en curso en pasiva → is being + participio."],
+
+["rep","\"I am tired.\" → She said she ___ tired.",["was","were","will","be"],"En estilo indirecto el presente retrocede a pasado: am → was."],
+["rep","\"I will call you.\" → He said he ___ call me.",["would","will","can","shall"],"Will → would."],
+["rep","\"I saw the film.\" → She told me she ___ the film.",["had seen","has seen","sees","was see"],"Past simple → past perfect."],
+["rep","\"Where do you live?\" → He asked me where ___.",["I lived","did I live","do I live","lived I"],"Pregunta indirecta: orden de afirmación (sujeto + verbo), sin do/did."],
+["rep","\"Are you coming?\" → She asked ___ I was coming.",["if","that","what","do"],"Preguntas de sí/no en indirecto → if / whether."],
+["rep","\"Don't touch it.\" → He told me ___ it.",["not to touch","don't touch","to not touched","not touch"],"Órdenes negativas → told + persona + not to + verbo."],
+["rep","She ___ me that she was leaving.",["told","said","asked","spoke"],"Tell lleva persona (told me); say no (said that)."],
+["rep","He ___ that he was busy.",["said","told","talked","spoke"],"Say + that (sin persona directamente después)."],
+["rep","\"Let's go to the beach.\" → She ___ going to the beach.",["suggested","offered","promised","refused"],"Let's… → suggest + -ing."],
+["rep","\"I'll definitely help you.\" → He ___ to help me.",["promised","suggested","accused","denied"],"Promise + to + verbo."],
+["rep","\"I didn't take the money.\" → He ___ taking the money.",["denied","refused","promised","offered"],"Negar haber hecho algo → deny + -ing."],
+["rep","\"We can't come tomorrow.\" → They said they ___ come the next day.",["couldn't","can't","won't","mustn't"],"Can → could; tomorrow → the next day."],
+
+["rel","The woman ___ lives next door is a doctor.",["who","which","whose","where"],"Personas → who (o that)."],
+["rel","This is the house ___ I was born.",["where","which","who","whose"],"Lugares → where."],
+["rel","That's the man ___ car was stolen.",["whose","who","which","that's"],"Posesión → whose (cuyo)."],
+["rel","The book ___ I'm reading is fascinating.",["that","who","whose","where"],"Cosas → which / that."],
+["rel","My brother, ___ lives in Arequipa, is an engineer.",["who","that","which","whose"],"Non-defining (entre comas): nunca that. Persona → who."],
+["rel","Machu Picchu, ___ was built in the 15th century, attracts millions of tourists.",["which","that","who","where"],"Non-defining con cosas → which (no that)."],
+["rel","I remember the day ___ we first met.",["when","which","who","whose"],"Tiempo → when."],
+["rel","Which sentence is correct?",["The phone I bought is great.","The phone who I bought is great.","The phone, that I bought, is great.","The phone whose I bought is great."],"Si el relativo es objeto, se puede omitir: The phone (that) I bought."],
+["rel","She passed the exam, ___ surprised everyone.",["which","that","what","who"],"Which puede referirse a toda la oración anterior."],
+["rel","The students ___ passed received a certificate.",["who","which","whose","where"],"Defining con personas → who / that."],
+
+["ger","I enjoy ___ books.",["reading","to read","read","reads"],"Enjoy + -ing."],
+["ger","She decided ___ a new job.",["to look for","looking for","look for","looked for"],"Decide + to + verbo."],
+["ger","___ is good for your health.",["Swimming","Swim","To swimming","Swims"],"Como sujeto de la oración se usa el gerundio (-ing)."],
+["ger","I'm interested in ___ Italian.",["learning","to learn","learn","learned"],"Después de preposición (in, at, of, about) → -ing."],
+["ger","He promised ___ late again.",["not to be","not being","to not being","don't be"],"Promise + (not) to + verbo."],
+["ger","Would you mind ___ the door?",["closing","to close","close","closed"],"Mind + -ing."],
+["ger","I stopped ___ three years ago and now I feel healthier.",["smoking","to smoke","smoke","smoked"],"Stop + -ing = dejar de hacer algo. (Stop to = parar para hacer otra cosa.)"],
+["ger","Remember ___ the lights before you leave.",["to turn off","turning off","turn off","turned off"],"Remember to = acordarse de hacer algo (futuro)."],
+["ger","She's looking forward to ___ you.",["seeing","see","to see","saw"],"Look forward to: to es preposición → -ing."],
+["ger","They let me ___ early.",["leave","to leave","leaving","left"],"Let / make + objeto + verbo base (sin to)."],
+["ger","I want ___ a doctor.",["to become","becoming","become","became"],"Want + to + verbo."],
+["ger","I avoid ___ during rush hour.",["driving","to drive","drive","drove"],"Avoid + -ing."],
+["ger","It's important ___ enough water.",["to drink","drinking","drink","drunk"],"It's + adjetivo + to + verbo."],
+
+["art","I saw ___ elephant at the zoo.",["an","a","the","(nada)"],"An antes de sonido vocálico; primera mención → artículo indefinido."],
+["art","___ sun rises in the east.",["The","A","An","(nada)"],"Cosas únicas → the (the sun, the moon)."],
+["art","She plays ___ piano beautifully.",["the","a","an","(nada)"],"Instrumentos musicales → play the piano."],
+["art","I love ___ music.",["(nada)","the","a","an"],"Sustantivo incontable en sentido general → sin artículo."],
+["art","There ___ a lot of people at the party last night.",["were","was","is","has"],"People es plural; pasado → there were."],
+["art","There ___ some milk in the fridge.",["is","are","have","be"],"Milk es incontable → there is."],
+["art","How ___ money do you have?",["much","many","a few","lots"],"Incontables → how much."],
+["art","I have ___ friends in Lima, but not many.",["a few","a little","much","any"],"Contables plurales en pequeña cantidad → a few."],
+["art","Is there ___ sugar left?",["any","many","a few","a"],"Preguntas con incontables → any."],
+["art","We have very ___ time. Hurry up!",["little","few","much","many"],"Incontable (time) en poca cantidad → little."],
+["art","Two ___ were playing in the park.",["children","childs","childrens","child"],"Plural irregular: child → children."],
+["art","That is ___ bag.",["my sister's","my sisters","my sister","of my sister"],"Posesivo con 's: my sister's bag."],
+["art","Which word is uncountable?",["information","chair","apple","idea"],"Information es incontable: no lleva an ni plural."],
+["art","Can you give me ___ advice?",["some","an","a","many"],"Advice es incontable → some advice (no an advice)."],
+["art","This is the ___ room.",["children's","childrens'","childrens","children"],"Plural irregular sin s → se añade 's: children's."],
+["art","There aren't ___ chairs for everyone.",["enough","too","so","such"],"Enough va antes del sustantivo: enough chairs."],
+
+["adj","Can you help ___?",["me","I","my","mine"],"Pronombre objeto después del verbo → me."],
+["adj","This pen isn't yours; it's ___.",["mine","my","me","I"],"Pronombre posesivo (sin sustantivo después) → mine."],
+["adj","___ shoes over there are mine.",["Those","This","That","Them"],"Plural y lejos → those."],
+["adj","She is ___ than her sister.",["taller","more tall","tallest","the taller"],"Comparativo de adjetivo corto → -er + than."],
+["adj","This is ___ film I've ever seen.",["the best","the better","best","the most good"],"Superlativo irregular de good → the best."],
+["adj","Lima is ___ than Cusco.",["bigger","more big","biggest","the bigger"],"Big → bigger (se duplica la consonante)."],
+["adj","This exercise is ___ difficult of all.",["the most","more","most","the more"],"Adjetivos largos → the most + adjetivo."],
+["adj","She sings ___.",["beautifully","beautiful","more beautiful","beauty"],"Adverbio de modo (cómo canta) → -ly."],
+["adj","Which sentence is correct?",["She is always late.","She always is late.","Always she is late.","She is late always."],"Adverbio de frecuencia: después de to be, antes del verbo principal."],
+["adj","The coffee is ___ hot to drink.",["too","enough","so","such"],"Too + adjetivo = demasiado (problema)."],
+["adj","He isn't old ___ to drive.",["enough","too","so","such"],"Adjetivo + enough."],
+["adj","It was ___ a good film that I watched it twice.",["such","so","too","enough"],"Such + a + adjetivo + sustantivo."],
+["adj","The exam was ___ difficult that nobody finished.",["so","such","too","enough"],"So + adjetivo (sin sustantivo) + that."],
+["adj","That's not possible; it's ___.",["impossible","unpossible","dispossible","inpossible"],"Prefijo im- antes de p, b, m: impossible."],
+["adj","He never tells the truth. He's very ___.",["dishonest","unhonest","inhonest","imhonest"],"Honest → dishonest."],
+["adj","I'm not as ___ as my brother.",["tall","taller","tallest","more tall"],"As + adjetivo base + as."],
+["adj","Is this John's book? Yes, it's ___ book.",["his","him","he","he's"],"Adjetivo posesivo + sustantivo → his book."],
+["adj","Your answer is ___. Please check it again.",["incorrect","uncorrect","discorrect","imcorrect"],"Correct → incorrect."],
+
+["tag","You're coming, ___?",["aren't you","are you","don't you","isn't it"],"Afirmativa → tag negativo con el mismo auxiliar."],
+["tag","She doesn't like coffee, ___?",["does she","doesn't she","is she","did she"],"Negativa → tag afirmativo."],
+["tag","They went to the party, ___?",["didn't they","did they","weren't they","don't they"],"Past simple afirmativo → didn't."],
+["tag","Let's go, ___?",["shall we","will we","do we","don't we"],"Let's… → shall we?"],
+["tag","I'm late, ___?",["aren't I","am not I","isn't I","don't I"],"I am → aren't I? (forma especial)."],
+["tag","___ it was raining, we went out.",["Although","Because","So","However"],"Contraste dentro de la misma oración → although + oración."],
+["tag","She was ill. ___, she went to work.",["However","Although","Because","Despite"],"However inicia una nueva oración, seguido de coma."],
+["tag","___ the rain, the match continued.",["Despite","Although","However","Because"],"Despite + sustantivo o -ing."],
+["tag","I studied hard, ___ I passed.",["so","but","although","because"],"Resultado → so."],
+["tag","Can you ___ the music? It's too loud.",["turn down","turn up","turn on","turn over"],"Turn down = bajar el volumen."],
+["tag","I'm ___ my keys. Have you seen them?",["looking for","looking after","looking up","looking into"],"Look for = buscar. (Look after = cuidar.)"],
+["tag","She ___ smoking last year.",["gave up","gave in","gave out","gave away"],"Give up = dejar un hábito."],
+["tag","We ran ___ milk, so I went to the shop.",["out of","into","over","away"],"Run out of = quedarse sin."],
+["tag","I get ___ well with my brother.",["on","up","off","over"],"Get on (well) with = llevarse bien."],
+["tag","The plane ___ at 10 a.m.",["took off","took on","took up","took over"],"Take off = despegar (intransitivo)."],
+["tag","Could you ___ the children while I'm out?",["look after","look for","look up","look out"],"Look after = cuidar."],
+["tag","Please ___ this form.",["fill in","fill on","fill at","fill to"],"Fill in = rellenar."],
+["tag","A place where you wait for the bus is a ___.",["bus stop","stop bus","bus's stop","stopbus"],"Compound noun: el primer sustantivo describe al segundo."],
+
+["voc","Waiter: \"Are you ready to order?\" You: \"___\"",["Yes, I'd like the fish, please.","Yes, I like fish.","Yes, give fish.","Yes, I'm liking fish."],"Pedir con cortesía → I'd like…, please."],
+["voc","At a hotel: \"I have a reservation ___ the name of Pérez.\"",["under","on","at","by"],"Expresión fija: a reservation under the name of…"],
+["voc","\"Excuse me, ___ the station?\"",["how do I get to","where get I","how I get","which way get"],"Pedir direcciones: How do I get to…?"],
+["voc","On the phone: \"He's not here. Can I take a ___?\"",["message","note","letter","call"],"Take a message (quien recibe) / leave a message (quien llama)."],
+["voc","\"Would you like to come to dinner on Friday?\" (declinar)",["I'd love to, but I'm busy.","No, I don't want.","I not can.","Yes, I'm not."],"Rechazar cortésmente: I'd love to, but…"],
+["voc","\"My grandmother is in hospital.\"",["I'm sorry to hear that.","Congratulations!","That sounds great.","Never mind."],"Mostrar simpatía/pésame → I'm sorry to hear that."],
+["voc","\"___ going to the cinema tonight?\"",["How about","Why don't","Let's","Shall"],"How about / What about + -ing para sugerir."],
+["voc","\"___, I think online classes are useful.\"",["In my opinion","According me","For my opinion","To my opinion"],"Expresar opinión: In my opinion…"],
+["voc","Which is a polite way to disagree?",["I see your point, but…","You're totally wrong.","No way.","That's rubbish."],"Desacuerdo cuidadoso: I see your point, but… / I'm not sure I agree."],
+["voc","In a shop: \"Can I ___ this jacket on?\"",["try","prove","test","wear"],"Try on = probarse ropa."],
+["voc","\"My throat hurts.\" \"You've probably got a ___.\"",["sore throat","headache","backache","stomach ache"],"Sore throat = dolor de garganta."],
+["voc","Someone who always tells the truth is ___.",["honest","generous","lazy","shy"],"Honest = honesto."],
+["voc","Someone who likes giving things to others is ___.",["generous","mean","selfish","stubborn"],"Generous = generoso. (Mean = tacaño.)"],
+["voc","I need to ___ some money from the cash machine.",["withdraw","lend","earn","owe"],"Withdraw = retirar dinero."],
+["voc","A person who steals from shops is a ___.",["shoplifter","burglar","kidnapper","pickpocket"],"Shoplifter (tiendas); burglar (casas); pickpocket (bolsillos)."],
+["voc","The gradual rise in the Earth's temperature is called ___.",["global warming","pollution","recycling","deforestation"],"Global warming = calentamiento global."],
+["voc","\"I've just won the lottery!\" \"___\"",["Really? That's amazing!","Oh, that's a pity.","I'm afraid not.","It doesn't matter."],"Mostrar sorpresa e interés: Really? That's amazing!"],
+["voc","\"I love your shirt!\" \"___\"",["Thanks, I got it on sale.","Yes, I love.","Not at all.","You're welcome."],"Responder a un cumplido: Thanks + un comentario."],
+["voc","\"___ I use your phone?\"",["Do you mind if","Would you mind","Could you mind","Do you mind to"],"Pedir permiso: Do you mind if I + presente…?"],
+["voc","Which is a polite way to interrupt?",["Sorry to interrupt, but…","Stop talking.","Listen to me now.","Be quiet, please."],"Interrumpir con cortesía: Sorry to interrupt, but…"],
+["voc","At the airport, you leave your suitcase at the ___.",["check-in desk","platform","ticket office","customs"],"Check-in desk = mostrador de facturación."],
+["voc","\"Excuse me, I'm afraid there's a ___ with my order.\"",["problem","trouble","issues","wrong"],"Quejarse con cortesía: I'm afraid there's a problem with…"],
+["voc","They ___ married in 2010.",["got","made","did","had"],"Get married = casarse."],
+["voc","Everyone can ___ a mistake.",["make","do","have","take"],"Collocation: make a mistake."],
+["voc","I have to ___ my homework tonight.",["do","make","take","have"],"Collocation: do homework."],
+["voc","If you want to succeed, you have to ___ an effort.",["make","do","put","give"],"Collocation: make an effort."],
+["voc","\"Thank you so much for your help!\" \"___\"",["You're welcome.","Of course not.","Never mind.","I'm sorry."],"Responder a un agradecimiento → You're welcome / No problem."],
+["voc","\"Could you lend me your notes?\" (aceptar)",["Sure, here you are.","Yes, I could.","No problem, I lend.","Of course, you are."],"Aceptar un pedido: Sure, here you are."]
+];
+/* Teoría: HTML fijo escrito aquí (no viene de fuera) */
+const TH={
+ten:`<h3>Present simple</h3><p>Rutinas, hábitos, verdades generales. Con he/she/it el verbo lleva <b>-s</b>.</p>
+<p class="ex">She <b>works</b> in a bank. · He <b>doesn't</b> eat meat. · <b>Do</b> you speak English?</p>
+<p>Palabras guía: always, usually, often, sometimes, never, every day.</p>
+<h3>Present continuous</h3><p><b>am/is/are + -ing</b>. Lo que pasa ahora o en este periodo, y planes ya acordados.</p>
+<p class="ex">Look! It<b>'s raining</b>. · I<b>'m meeting</b> Ana tomorrow.</p>
+<p>Contraste: <i>I usually drink tea, but today I'm drinking coffee.</i> Los verbos de estado (know, like, want, believe, need) no van en continuous.</p>
+<h3>Past simple</h3><p>Acción terminada en un momento concreto del pasado (yesterday, last week, in 2019, ago). Regulares: <b>-ed</b>. Irregulares: hay que memorizarlos (go–went, take–took, see–saw).</p>
+<p class="ex">We <b>visited</b> Paris in 2019. · <b>Did</b> you <b>go</b> out? · I <b>didn't see</b> him.</p>
+<p>Trampa: después de did/didn't el verbo va en forma base: <i>Did you <b>go</b></i>, nunca <i>did you went</i>.</p>
+<h3>Present perfect</h3><p><b>have/has + participio</b>. Experiencias, resultados en el presente, acciones sin fecha.</p>
+<p class="ex">I<b>'ve lost</b> my keys. · <b>Have</b> you ever <b>been</b> to Cusco?</p>
+<p>Con fecha concreta se usa past simple: <i>I <b>saw</b> it yesterday</i> (no <i>have seen yesterday</i>).</p>
+<h3>Going to</h3><p><b>am/is/are going to + verbo</b>: planes decididos y predicciones con evidencia.</p>
+<p class="ex">I<b>'m going to</b> study medicine. · Look at those clouds! It<b>'s going to</b> rain.</p>`,
+per:`<h3>Just, already, yet</h3><ul><li><b>just</b> = hace un momento: I've <b>just</b> arrived.</li><li><b>already</b> = ya (antes de lo esperado): She's <b>already</b> finished.</li><li><b>yet</b> = todavía / ya, al final de negativas y preguntas: Have you finished <b>yet</b>? I haven't called him <b>yet</b>.</li></ul>
+<h3>For y since</h3><ul><li><b>for</b> + duración: for ten years, for two hours.</li><li><b>since</b> + punto de inicio: since 2015, since Monday, since I was a child.</li><li><b>ago</b> va con past simple: two years <b>ago</b>.</li></ul>
+<h3>Present perfect continuous</h3><p><b>have/has been + -ing</b>. Énfasis en la duración o en una actividad reciente con efectos visibles.</p>
+<p class="ex">I<b>'ve been waiting</b> for an hour. · I'm tired because I<b>'ve been running</b>.</p>
+<p>Simple vs. continuous: con cantidades o resultados se usa simple: <i>I've written <b>three</b> emails</i>. Con duración: <i>I've been writing emails <b>all morning</b></i>.</p>
+<h3>Past simple vs. past perfect</h3><p>Past perfect (<b>had + participio</b>) = lo que pasó <b>antes</b> de otra acción pasada.</p>
+<p class="ex">When I arrived, the train <b>had left</b>. (Primero se fue el tren, luego llegué.)</p>`,
+nar:`<h3>Los cuatro tiempos narrativos</h3><ul><li><b>Past simple</b>: los hechos principales, en orden. <i>She locked the door and left.</i></li><li><b>Past continuous</b> (was/were + -ing): acción de fondo o en progreso. <i>I was watching TV when the phone rang.</i></li><li><b>Past perfect</b> (had + participio): algo anterior. <i>By the time we arrived, the film had started.</i></li><li><b>Past perfect continuous</b> (had been + -ing): duración antes de un momento pasado. <i>He was tired because he had been working for hours.</i></li></ul>
+<p>Truco: <b>when</b> + past simple suele interrumpir; <b>while</b> + past continuous da el fondo.</p>
+<h3>Used to y would</h3><p>Hábitos o estados del pasado que ya no ocurren.</p>
+<ul><li><b>used to + verbo</b>: acciones y estados. <i>I used to have long hair.</i></li><li>Negativo y pregunta: <b>didn't use to</b>, <b>Did you use to…?</b> (sin -d).</li><li><b>would + verbo</b>: solo acciones repetidas, no estados. <i>Every summer we would go to the beach.</i></li></ul>
+<p>Trampa: <i>I would have long hair</i> ✗ (have es estado). No confundir con <b>be used to + -ing</b> = estar acostumbrado.</p>`,
+fut:`<h3>Will vs. going to</h3><ul><li><b>will</b>: decisiones en el momento, ofrecimientos, promesas, predicciones de opinión. <i>I'll help you.</i></li><li><b>going to</b>: planes ya decididos, predicción con evidencia. <i>I've bought the tickets, we're going to travel.</i></li></ul>
+<h3>Future continuous y future perfect</h3><ul><li><b>will be + -ing</b>: en progreso en un momento futuro. <i>This time tomorrow I'll be flying.</i></li><li><b>will have + participio</b>: terminado antes de un momento futuro, suele ir con <b>by</b>. <i>By 2030 they will have finished.</i></li></ul>
+<h3>Oraciones de tiempo futuro</h3><p>Después de <b>when, as soon as, before, after, until, unless, in case</b> se usa <b>presente</b>, aunque se hable del futuro.</p>
+<p class="ex">I'll call you as soon as I <b>get</b> home. (no <i>will get</i>) · We won't go unless it <b>stops</b> raining.</p>
+<p><b>unless</b> = if not, así que el verbo va en afirmativo.</p>
+<h3>Probabilidad</h3><ul><li><b>be likely to</b> / <b>be unlikely to</b> + verbo: It's likely to rain.</li><li><b>will definitely</b> / <b>definitely won't</b>: seguridad.</li><li><b>could, might, may</b>: posibilidad. <i>I might go.</i></li></ul>`,
+mod:`<p>Los modales van seguidos de verbo base, sin to (excepto <b>ought to</b> y <b>have to</b>), y no llevan -s.</p>
+<h3>Habilidad</h3><ul><li><b>can</b> (presente), <b>could</b> (habilidad general en el pasado): <i>I could swim at five.</i></li><li>Logro en una ocasión concreta del pasado: <b>was able to / managed to</b>.</li></ul>
+<h3>Obligación y prohibición</h3><ul><li><b>must</b>: obligación (a menudo personal). <b>have to</b>: obligación externa (leyes, reglas).</li><li><b>mustn't</b> = prohibido. <b>don't have to</b> = no es necesario. ¡Significan cosas distintas!</li><li><b>should / ought to</b>: consejo. <i>You should rest. You ought to rest.</i></li></ul>
+<h3>Deducción en presente</h3><ul><li><b>must</b> = seguro que sí. <i>She must be tired.</i></li><li><b>can't</b> = seguro que no. <i>That can't be John.</i></li><li><b>might / could / may</b> = quizás.</li></ul>
+<h3>Deducción en pasado: modal + have + participio</h3><p class="ex">He <b>must have left</b>. · She <b>can't have seen</b> me. · They <b>might have forgotten</b>.</p>
+<h3>Arrepentimiento y crítica</h3><p><b>should have / shouldn't have + participio</b>: <i>I should have studied more.</i></p>
+<h3>Permiso y pedidos</h3><p><b>Can / Could / May I…?</b> Could es más cortés.</p>`,
+con:`<h3>Los cuatro condicionales</h3><ul>
+<li><b>Zero</b> (verdades generales): if + presente, presente. <i>If you heat ice, it melts.</i></li>
+<li><b>First</b> (posible, futuro real): if + presente, will + verbo. <i>If it rains, we'll stay home.</i></li>
+<li><b>Second</b> (hipotético, presente/futuro): if + pasado, would + verbo. <i>If I were rich, I would travel.</i> Se usa <b>were</b> para todas las personas.</li>
+<li><b>Third</b> (pasado que no ocurrió): if + had + participio, would have + participio. <i>If I had studied, I would have passed.</i></li></ul>
+<p>Truco: nunca va <b>will</b> ni <b>would</b> en la parte del <i>if</i>.</p>
+<p>Consejo: <b>If I were you, I would…</b></p>
+<h3>Wishes y regrets</h3><ul>
+<li>Presente: <b>wish / if only + pasado</b>. <i>I wish I had more time. I wish I could speak French.</i></li>
+<li>Pasado: <b>wish / if only + past perfect</b>. <i>I wish I hadn't eaten so much.</i></li>
+<li>Queja sobre otros: <b>wish + would</b>. <i>I wish they would stop shouting.</i></li>
+<li><b>should have + participio</b>: <i>You should have told me.</i></li></ul>`,
+pas:`<h3>Voz pasiva: be + participio</h3><p>Se usa cuando importa la acción o quien la recibe, no quien la hace. Quien la hace se añade con <b>by</b>.</p>
+<ul><li>Presente: English <b>is spoken</b> here.</li><li>Pasado: The bridge <b>was built</b> in 1950.</li><li>Continuo: The room <b>is being cleaned</b>.</li><li>Present perfect: My bike <b>has been stolen</b>.</li><li>Past perfect: The letter <b>had been sent</b>.</li><li>Futuro: The results <b>will be announced</b>.</li><li>Con modal: It <b>must be done</b> today.</li></ul>
+<p>Truco: el tiempo lo marca <b>be</b>; el verbo principal siempre va en participio.</p>
+<h3>Causativa: have / get + objeto + participio</h3><p>Otra persona hace algo por ti (normalmente un servicio).</p>
+<p class="ex">I <b>had my hair cut</b>. · We're going to <b>get the house painted</b>.</p>
+<p>Comparar: <i>I cut my hair</i> (yo mismo) vs. <i>I had my hair cut</i> (en la peluquería).</p>`,
+rep:`<h3>Cambios de tiempo (backshift)</h3><ul><li>present simple → past simple (am → was)</li><li>present continuous → past continuous</li><li>past simple / present perfect → past perfect</li><li>will → would · can → could · must → had to</li></ul>
+<h3>Otras palabras que cambian</h3><p>today → that day · tomorrow → the next day · yesterday → the day before · here → there · this → that</p>
+<h3>Say vs. tell</h3><p><b>say</b> (something) — <i>He said that…</i> · <b>tell</b> + persona — <i>He told me that…</i></p>
+<h3>Preguntas indirectas</h3><p>Orden de afirmación, sin do/did. Preguntas sí/no con <b>if/whether</b>.</p>
+<p class="ex">"Where do you live?" → She asked me where <b>I lived</b>. · "Are you OK?" → He asked <b>if I was</b> OK.</p>
+<h3>Órdenes</h3><p><b>tell / ask + persona + (not) to + verbo</b>: <i>He told me not to touch it.</i></p>
+<h3>Verbos para reportar</h3><ul><li>+ to: promise, offer, refuse, agree, threaten</li><li>+ persona + to: advise, warn, remind, persuade</li><li>+ -ing: suggest, deny, admit, recommend</li><li>accuse someone <b>of</b> + -ing · apologise <b>for</b> + -ing</li></ul>`,
+rel:`<h3>Pronombres relativos</h3><ul><li><b>who</b>: personas</li><li><b>which</b>: cosas y animales</li><li><b>that</b>: personas o cosas (solo en defining)</li><li><b>whose</b>: posesión (cuyo)</li><li><b>where</b>: lugares · <b>when</b>: tiempo</li></ul>
+<h3>Defining relative clauses</h3><p>Información necesaria para saber de quién o de qué hablamos. Sin comas.</p>
+<p class="ex">The woman <b>who</b> lives next door is a doctor.</p>
+<p>Si el relativo es <b>objeto</b> del verbo, se puede omitir: <i>The book (that) I'm reading…</i></p>
+<h3>Non-defining relative clauses</h3><p>Información extra. Va <b>entre comas</b>, <b>nunca con that</b>, y el pronombre no se puede omitir.</p>
+<p class="ex">My brother, <b>who</b> lives in Arequipa, is an engineer.</p>
+<p><b>which</b> puede referirse a toda la oración anterior: <i>She passed, which surprised everyone.</i></p>`,
+ger:`<h3>Gerundio (-ing)</h3><ul><li>Como sujeto: <b>Swimming</b> is healthy.</li><li>Después de preposición: interested <b>in learning</b>, good <b>at drawing</b>, look forward <b>to seeing</b>.</li><li>Después de: enjoy, mind, avoid, finish, suggest, keep, practise, can't stand, give up.</li></ul>
+<h3>Infinitivo (to + verbo)</h3><ul><li>Después de: want, decide, hope, plan, promise, agree, refuse, learn, need, would like.</li><li>Después de adjetivos: It's important <b>to drink</b> water.</li><li>Para expresar propósito: I went out <b>to buy</b> bread.</li><li>Con too / enough: too cold <b>to swim</b>, old enough <b>to drive</b>.</li></ul>
+<h3>Verbo base (sin to)</h3><p>Después de modales y de <b>make / let + objeto</b>: <i>They let me <b>leave</b>.</i></p>
+<h3>Cambian de significado</h3><ul><li><b>stop + -ing</b> = dejar de · <b>stop + to</b> = parar para hacer otra cosa</li><li><b>remember / forget + to</b> = acordarse de hacer algo (pendiente) · <b>+ -ing</b> = recordar algo ya hecho</li><li><b>try + to</b> = intentar · <b>try + -ing</b> = probar a ver qué pasa</li></ul>`,
+art:`<h3>Artículos</h3><ul><li><b>a</b> / <b>an</b>: una cosa singular y contable, mencionada por primera vez o un trabajo. <b>an</b> antes de sonido vocálico: an apple, an hour.</li><li><b>the</b>: algo ya conocido o único (the sun), instrumentos (play the piano), superlativos (the best).</li><li>Sin artículo: plurales e incontables en sentido general (I love music. Dogs are loyal.), deportes, comidas, la mayoría de países y ciudades.</li></ul>
+<h3>Sustantivos</h3><ul><li>Plurales irregulares: child → children, man → men, person → people, tooth → teeth, mouse → mice.</li><li>Incontables (sin a/an ni plural): information, advice, money, news, furniture, homework, water, music.</li><li>Posesivo: my sister<b>'s</b> bag · my parents<b>'</b> house (plural con s) · the children<b>'s</b> room (plural irregular).</li></ul>
+<h3>There is / there are</h3><p><b>there is</b> + singular o incontable · <b>there are</b> + plural. Pasado: there was / there were.</p>
+<h3>Cuantificadores</h3><ul><li><b>some</b>: afirmativas (y ofrecimientos). <b>any</b>: negativas y preguntas.</li><li><b>much</b> + incontable, <b>many</b> + contable plural (sobre todo en negativas y preguntas). <b>a lot of</b>: ambos.</li><li><b>a little</b> + incontable, <b>a few</b> + contable: un poco, algunos (positivo).</li><li><b>little / few</b> (sin a): poco, casi nada (negativo).</li></ul>`,
+adj:`<h3>Pronombres y posesivos</h3><ul><li>Sujeto: I, you, he, she, it, we, they</li><li>Objeto: me, you, him, her, it, us, them</li><li>Adjetivo posesivo (+ sustantivo): my, your, his, her, its, our, their</li><li>Pronombre posesivo (solo): mine, yours, his, hers, ours, theirs</li></ul>
+<p>Demostrativos: <b>this/these</b> (cerca), <b>that/those</b> (lejos).</p>
+<h3>Comparativos y superlativos</h3><ul><li>Cortos: tall → taller → the tallest · big → bigger → the biggest · happy → happier → the happiest</li><li>Largos: more / the most + adjetivo: more expensive, the most difficult</li><li>Irregulares: good → better → the best · bad → worse → the worst · far → further → the furthest</li><li>Igualdad: <b>as + adjetivo + as</b>: not as tall as.</li></ul>
+<h3>Adverbios</h3><ul><li>De modo: adjetivo + <b>-ly</b> (carefully, beautifully). Irregulares: good → well, fast → fast, hard → hard.</li><li>De frecuencia: antes del verbo principal, después de <b>to be</b>: <i>She always arrives early. She is always late.</i></li></ul>
+<h3>Intensificadores</h3><ul><li><b>too</b> + adjetivo = demasiado: too hot to drink.</li><li>adjetivo + <b>enough</b> / <b>enough</b> + sustantivo: old enough, enough chairs.</li><li><b>so</b> + adjetivo (+ that): so difficult that…</li><li><b>such (a)</b> + adjetivo + sustantivo: such a good film.</li></ul>
+<h3>Prefijos negativos</h3><p><b>un-</b> (unhappy, unusual) · <b>in-</b> (incorrect, informal) · <b>im-</b> antes de p/m (impossible, impatient) · <b>il-</b> antes de l (illegal) · <b>ir-</b> antes de r (irregular) · <b>dis-</b> (dishonest, disagree)</p>`,
+tag:`<h3>Question tags</h3><p>Afirmativa → tag negativo; negativa → tag positivo. Se repite el auxiliar.</p>
+<p class="ex">You're coming, <b>aren't you</b>? · She doesn't smoke, <b>does she</b>? · They went, <b>didn't they</b>?</p>
+<p>Especiales: I'm late, <b>aren't I</b>? · Let's go, <b>shall we</b>? · Open the door, <b>will you</b>?</p>
+<h3>Conectores</h3><ul><li>Contraste: <b>but</b>, <b>although</b> + oración, <b>despite / in spite of</b> + sustantivo o -ing, <b>However,</b> al inicio de nueva oración.</li><li>Causa: <b>because</b> + oración, <b>because of</b> + sustantivo.</li><li>Resultado: <b>so</b>, <b>therefore</b>.</li><li>Añadir: <b>and</b>, <b>also</b>, <b>in addition</b>, <b>moreover</b>.</li><li>Secuencia: first, then, after that, finally.</li></ul>
+<h3>Phrasal verbs comunes</h3><ul><li>look for (buscar) · look after (cuidar) · look up (buscar en diccionario) · look forward to (esperar con ganas)</li><li>give up (dejar un hábito) · run out of (quedarse sin) · get on with (llevarse bien) · find out (averiguar)</li><li>turn up / down (subir/bajar volumen) · turn on / off (encender/apagar) · fill in (rellenar) · put off (posponer)</li><li>Intransitivos (sin objeto): take off, wake up, break down, grow up.</li><li>Separables: turn <b>it</b> off ✓ · turn off it ✗ (con pronombre, va en medio).</li></ul>
+<h3>Compound nouns</h3><p>Dos sustantivos juntos; el primero describe al segundo: bus stop, credit card, toothbrush, traffic light.</p>`,
+voc:`<h3>Restaurante, hotel, tiendas</h3><ul><li>I'd like the fish, please. · Could we have the bill, please?</li><li>I have a reservation under the name of… · What time is check-out?</li><li>Can I try this on? · Do you have it in a smaller size? · How much is it?</li></ul>
+<h3>Direcciones e información</h3><ul><li>Excuse me, how do I get to the station? · Is it far from here?</li><li>Go straight on, turn left, it's next to / opposite / between…</li></ul>
+<h3>Teléfono y mensajes</h3><p>Can I speak to…? · Can I leave a message? · Can I take a message? · I'll call back later.</p>
+<h3>Invitaciones y sugerencias</h3><ul><li>Would you like to…? → I'd love to! / I'd love to, but I'm busy.</li><li>How about / What about + -ing? · Why don't we…? · Let's… · Shall we…?</li></ul>
+<h3>Opiniones y desacuerdo cortés</h3><p>In my opinion… · I think… · I see your point, but… · I'm not sure I agree. · That's true, but…</p>
+<h3>Reacciones</h3><ul><li>Simpatía: I'm sorry to hear that. · That must be hard.</li><li>Sorpresa e interés: Really? That's amazing! · You're joking!</li><li>Alivio: What a relief!</li><li>Agradecer: Thank you so much. → You're welcome. / No problem.</li><li>Cumplidos: I love your…! → Thanks, I got it on sale.</li></ul>
+<h3>Permiso, pedidos, quejas, interrumpir</h3><p>Do you mind if I…? · Would you mind + -ing? · Could you…? · I'm afraid there's a problem with… · Sorry to interrupt, but…</p>
+<h3>Collocations clave</h3><ul><li><b>make</b>: a mistake, an effort, a decision, money, a complaint, friends</li><li><b>do</b>: homework, exercise, the housework, your best, a favour</li><li><b>take</b>: a photo, a break, an exam · <b>get</b>: married, a job, better</li></ul>
+<h3>Vocabulario frecuente</h3><ul><li>Personalidad: honest, generous, mean, lazy, shy, stubborn, reliable, selfish</li><li>Dinero: earn, save, spend, borrow, lend, owe, withdraw</li><li>Crimen: thief, burglar (casas), shoplifter (tiendas), pickpocket (bolsillos)</li><li>Medio ambiente: global warming, pollution, recycling, deforestation, climate change</li><li>Salud: headache, sore throat, a cold, the flu, a temperature</li></ul>`
+};
+/* Preguntas nuevas: [tema, pregunta, [correcta, ...], explicación, nivel] — se añaden al final para no cambiar los ids guardados */
+const B2=[
+["ten","I ___ here since I was a child.",["have lived","live","am living","lived"],"Since + algo que sigue hasta hoy → present perfect.",2],
+["ten","This soup ___ delicious.",["tastes","is tasting","taste","tasting"],"Taste (= tener sabor) es verbo de estado → present simple.",2],
+["ten","Water ___ at 100 degrees.",["boils","is boiling","boil","boiled"],"Verdad científica → present simple.",1],
+["ten","___ she like spicy food?",["Does","Do","Is","Has"],"Pregunta en present simple con she → Does + verbo base.",1],
+["ten","What time ___ the film start?",["does","do","is","has"],"The film = it → does.",1],
+["ten","I ___ a new phone last month.",["bought","buyed","have bought","buy"],"Last month → past simple. Buy es irregular: buy – bought – bought.",1],
+["ten","He ___ his homework yet.",["hasn't finished","didn't finish","doesn't finish","isn't finish"],"Yet en negativas → present perfect.",2],
+["ten","I ___ what you mean now.",["understand","am understanding","understands","understanding"],"Understand es verbo de estado: no va en continuous.",2],
+["ten","How often ___ you go swimming?",["do","are","have","did"],"How often pregunta por hábitos → present simple con do.",1],
+["ten","She ___ three books so far this year.",["has read","read","reads","is reading"],"So far / this year (periodo no terminado) → present perfect.",2],
+["ten","Are you ___ to the party on Saturday?",["going","go","goes","went"],"Plan futuro: be going (to)…",1],
+["ten","It's the best film I ___.",["have ever seen","ever saw","have ever see","am ever seeing"],"Superlativo + present perfect con ever.",3],
+["ten","I ___ of selling my car. What do you think?",["am thinking","think","thought","have think"],"Think of/about (= considerar) sí admite continuous.",3],
+["ten","Why ___ at me like that? Stop it!",["are you looking","do you look","you look","have you look"],"Algo que pasa en este momento → present continuous.",3],
+["ten","Peter ___ to Brazil. He'll be back next month.",["has gone","has been","is go","had go"],"Has gone = se fue y aún está allí. Has been = fue y ya volvió.",3],
+["ten","This is the first time I ___ sushi.",["have eaten","eat","am eating","ate"],"It's the first time + present perfect.",3],
+
+["per","She ___ to Lima many times.",["has been","has go","is been","have been"],"Experiencias → has been (con she: has).",1],
+["per","I ___ for this company since I finished university.",["have been working","am working","work","worked"],"Since + acción que continúa → present perfect continuous.",2],
+["per","It ___ since Monday.",["has been raining","rains","is raining","rained"],"Since Monday + actividad continua → present perfect continuous.",2],
+["per","I ___ my car for years and I've never had a problem.",["have had","have been having","had","am having"],"Have (= poseer) es verbo de estado → present perfect simple.",3],
+["per","Your eyes are red. ___?",["Have you been crying","Did you been crying","Have you cry","Had you cried"],"Evidencia visible de una actividad reciente → present perfect continuous.",3],
+["per","She ___ already ___ when I phoned her.",["had / left","has / left","was / leaving","did / leave"],"Antes de otra acción pasada → past perfect: had left.",3],
+["per","He ___ the report three times, but there are still mistakes.",["has checked","has been checking","checks","is checking"],"Número de veces → present perfect simple.",3],
+["per","How long ___ English before you moved to London?",["had you been studying","have you been studying","are you studying","do you study"],"Duración antes de un momento pasado → past perfect continuous.",3],
+["per","It's the third time she ___ this week.",["has called","called","calls","is calling"],"It's the second/third time + present perfect.",3],
+
+["nar","I ___ to the beach yesterday.",["went","go","gone","have gone"],"Yesterday → past simple. Go – went – gone.",1],
+["nar","What ___ you doing at 8 o'clock last night?",["were","did","was","are"],"Acción en progreso en un momento pasado → past continuous: were you doing.",1],
+["nar","When I got home, I realised I ___ my wallet at the restaurant.",["had left","have left","was leaving","leave"],"Lo dejé antes de darme cuenta → past perfect.",2],
+["nar","As a child, she ___ spend hours reading in her room.",["would","will","used","was"],"Would + verbo = hábito repetido en el pasado.",2],
+["nar","She was crying because she ___ bad news.",["had received","has received","receives","was receive"],"La causa ocurrió antes → past perfect.",3],
+["nar","The ground was wet. It ___ all night.",["had been raining","has been raining","was rained","rains"],"Actividad larga anterior con efecto en el pasado → past perfect continuous.",3],
+["nar","I ___ along the street when I suddenly ___ an old friend.",["was walking / saw","walked / was seeing","had walked / see","was walking / was seeing"],"Fondo en past continuous, interrupción en past simple.",3],
+["nar","My parents ___ in a small village before they moved to Lima.",["used to live","would live","use to live","were used to live"],"Live aquí es un estado prolongado → used to (no would).",3],
+["nar","I'm not used to ___ up so early.",["getting","get","got","to get"],"Be used to + -ing = estar acostumbrado. Distinto de used to + verbo.",3],
+["nar","We ___ the tickets, so we couldn't go in.",["hadn't bought","haven't bought","didn't bought","don't buy"],"Algo que no ocurrió antes de otra acción pasada → past perfect negativo.",3],
+
+["fut","I think it ___ rain tomorrow.",["will","is","does","going"],"Predicción de opinión (I think) → will.",1],
+["fut","What ___ you going to do this weekend?",["are","do","will","have"],"Going to: am/is/are + going to.",1],
+["fut","Prices are ___ to rise next year.",["likely","likelihood","like","liking"],"Be likely to + verbo = es probable que.",2],
+["fut","I promise I ___ tell anyone.",["won't","am not going","don't","wouldn't"],"Promesas → will / won't.",2],
+["fut","Don't call at 10. At that time I ___ my English exam.",["will be taking","will take","take","will have take"],"En progreso a una hora futura → future continuous.",2],
+["fut","By next June, I ___ here for five years.",["will have worked","will work","am working","work"],"By + momento futuro, completando un periodo → future perfect.",3],
+["fut","___ you be using the car this evening? I need it.",["Will","Are","Do","Have"],"Will you be + -ing? pregunta cortés sobre planes.",3],
+["fut","I won't sign the contract until my lawyer ___ it.",["has read","will have read","would read","is reading"],"Tras until se usa presente (o present perfect), nunca will.",3],
+["fut","It ___ well be the best day of your life.",["could","can't","mustn't","should to"],"Could / might / may (well) + verbo = es bastante posible.",3],
+["fut","Hurry up! The train ___ in five minutes.",["leaves","will be leave","is leave","has left"],"Horarios y transportes → present simple con sentido futuro.",3],
+
+["mod","___ you help me, please?",["Can","Must","Should","Ought"],"Pedir ayuda → Can / Could you…?",1],
+["mod","I ___ speak three languages.",["can","cans","can to","am can"],"Can no lleva -s ni to.",1],
+["mod","He ___ be at work. I just saw him at the gym.",["can't","must","should","has to"],"Deducción negativa segura → can't.",2],
+["mod","You ___ tell her. It's a secret!",["mustn't","don't have to","needn't","may"],"Prohibición → mustn't.",2],
+["mod","You ___ have bought me a present, but thank you!",["needn't","mustn't","can't","couldn't"],"Needn't have + participio = lo hiciste pero no era necesario.",3],
+["mod","We ___ wear a uniform at my old school. It was compulsory.",["had to","must","mustn't","should"],"Obligación en el pasado → had to (must no tiene pasado).",3],
+["mod","I ___ to swim when I was ten, but now I can.",["wasn't able","couldn't","can't","mightn't"],"Was/wasn't able + to. (Couldn't no lleva to.)",3],
+["mod","They ___ have got lost. They've never been here before.",["might","can","ought","needn't"],"Posibilidad sobre el pasado → might have + participio.",3],
+["mod","You ___ better see a doctor.",["had","would","should","must"],"Had better + verbo = consejo fuerte.",3],
+["mod","She ___ have taken the bus. Her car was at home.",["must","can't","should","would"],"Deducción lógica sobre el pasado → must have.",3],
+
+["con","If you ___ hungry, eat something.",["are","will be","were","be"],"If + presente, imperativo.",1],
+["con","If it's sunny tomorrow, we ___ to the beach.",["will go","would go","went","goes"],"First conditional → will + verbo.",1],
+["con","I wish you ___ here. I miss you.",["were","are","will be","had"],"Wish sobre el presente → pasado (were).",2],
+["con","She wishes she ___ to the concert last night.",["had gone","went","has gone","would go"],"Arrepentimiento del pasado → wish + past perfect.",2],
+["con","What ___ you do if you lost your passport?",["would","will","do","did"],"Second conditional → would.",2],
+["con","If I ___ you were coming, I would have cooked something.",["had known","knew","have known","would know"],"Third conditional → if + had + participio.",3],
+["con","If he were taller, he ___ a basketball player.",["could be","can be","will be","could have be"],"Second conditional también admite could + verbo.",3],
+["con","I'll lend you the money ___ you pay me back next week.",["provided that","unless","otherwise","in case not"],"Provided (that) / as long as = siempre que.",3],
+["con","If you ___ me, I'd have helped you.",["had asked","asked","would ask","have asked"],"I'd have helped → third conditional: if + had asked.",3],
+["con","If I had taken that job, I ___ rich now.",["would be","would have been","will be","am"],"Condicional mixto: pasado → resultado en el presente (now).",3],
+["con","If only it ___ raining! I want to go out.",["would stop","stops","will stop","is stopping"],"Deseo de que algo cambie → if only / wish + would.",3],
+
+["pas","This cake ___ by my grandmother.",["was made","made","was make","has make"],"Pasiva en pasado: was + participio.",1],
+["pas","The thieves ___ by the police yesterday.",["were caught","caught","have caught","are catching"],"Plural + pasado → were + participio.",1],
+["pas","She got her phone ___ last week.",["repaired","repair","to repair","repairing"],"Get + objeto + participio (causativa).",2],
+["pas","I need to have my eyes ___.",["tested","test","testing","to test"],"Have + objeto + participio.",2],
+["pas","Where ___ these shoes made?",["were","did","have","do"],"Pregunta en pasiva pasada: Where were they made?",2],
+["pas","The problem ___ yet.",["hasn't been solved","hasn't solved","didn't solve","isn't solving"],"Pasiva en present perfect negativo: hasn't been + participio.",3],
+["pas","Our car ___ when we got back.",["was being repaired","was repairing","repaired","had repair"],"Pasiva en past continuous: was being + participio.",3],
+["pas","The work must ___ by Friday.",["be finished","finished","be finish","to be finished"],"Modal + be + participio.",3],
+["pas","The suspect is believed ___ the country.",["to have left","to leave","leaving","that left"],"Pasiva impersonal: is believed + to have + participio (pasado).",3],
+["pas","The new stadium ___ by the end of next year.",["will have been built","will build","is built","will have built"],"Futuro perfecto pasivo: will have been + participio.",3],
+
+["rep","\"I like pizza.\" → He said he ___ pizza.",["liked","like","liking","is like"],"Present simple → past simple.",1],
+["rep","\"What time is it?\" → She wanted to know what time ___.",["it was","was it","is it","it is it"],"Pregunta indirecta: sujeto + verbo (it was).",2],
+["rep","\"I'll be here tomorrow.\" → He said he would be there ___.",["the next day","tomorrow","yesterday","the day before"],"Tomorrow → the next day / the following day.",2],
+["rep","\"I've been waiting for hours.\" → She said she ___ for hours.",["had been waiting","has been waiting","was waited","waits"],"Present perfect continuous → past perfect continuous.",3],
+["rep","\"Can you help me?\" → He asked me ___ help him.",["if I could","if could I","can I","that I can"],"If + sujeto + verbo; can → could.",3],
+["rep","\"You should see a doctor.\" → She ___ me to see a doctor.",["advised","suggested","said","insisted"],"Advise + persona + to. (Suggest no va con persona + to.)",3],
+["rep","\"It was you who broke the window!\" → He ___ me of breaking the window.",["accused","blamed","denied","warned"],"Accuse + persona + of + -ing.",3],
+["rep","\"I'm sorry I'm late.\" → She ___ for being late.",["apologised","regretted","admitted","excused"],"Apologise for + -ing.",3],
+["rep","\"Don't forget to call Mum.\" → He ___ me to call Mum.",["reminded","remembered","said","suggested"],"Remind + persona + to = recordarle a alguien.",3],
+
+["rel","I have a friend ___ speaks Japanese.",["who","which","where","whose"],"Persona → who.",1],
+["rel","The hotel ___ we stayed was lovely.",["where","which","who","whose"],"Lugar sin preposición final → where.",1],
+["rel","He gave me a reason ___ I couldn't accept.",["which","who","where","whose"],"Cosa → which / that.",2],
+["rel","That's the girl ___ brother plays in the band.",["whose","who's","who","which"],"Posesión → whose. (Who's = who is.)",2],
+["rel","The hotel ___ we stayed in was lovely.",["which","where","who","whose"],"Con preposición al final (in) → which/that, no where.",3],
+["rel","The man to ___ I spoke was very helpful.",["whom","who","that","which"],"Después de preposición, para personas → whom.",3],
+["rel","My laptop, ___ I bought last year, has already broken.",["which","that","who","what"],"Non-defining con cosas → which.",3],
+["rel","Is there anything ___ I can do?",["that","what","who","where"],"Después de anything / something / everything → that.",3],
+["rel","The reason ___ I'm calling is to invite you.",["why","which","who","where"],"The reason why = la razón por la que.",3],
+["rel","Which word can be left out? \"The film that we watched was boring.\"",["that","film","watched","was"],"El relativo objeto de una defining clause se puede omitir.",3],
+
+["ger","I like ___ to music.",["listening","listen","listens","to listening"],"Like + -ing.",1],
+["ger","She wants ___ a cake.",["to make","making","make","made"],"Want + to + verbo.",1],
+["ger","He admitted ___ the money.",["taking","to take","take","took"],"Admit + -ing.",2],
+["ger","I can't afford ___ a new car.",["to buy","buying","buy","bought"],"Afford + to + verbo.",2],
+["ger","They made us ___ for two hours.",["wait","to wait","waiting","waited"],"Make + persona + verbo base.",2],
+["ger","I remember ___ this place when I was a child.",["visiting","to visit","visit","visited"],"Remember + -ing = recordar algo que ya pasó.",3],
+["ger","I tried ___ the window, but it was stuck.",["to open","opening","open","opened"],"Try + to = intentar (con esfuerzo).",3],
+["ger","It's no use ___ about it now.",["worrying","to worry","worry","worried"],"It's no use / It's worth + -ing.",3],
+["ger","I'd rather ___ at home tonight.",["stay","to stay","staying","stayed"],"Would rather + verbo base.",3],
+["ger","We stopped ___ some petrol on the way.",["to buy","buying","buy","bought"],"Stop + to = parar para hacer algo.",3],
+
+["art","She is ___ engineer.",["an","a","the","(nada)"],"Profesiones llevan a/an; engineer empieza con sonido vocálico.",1],
+["art","Can I have ___ glass of water?",["a","an","some","any"],"Glass es contable singular → a.",1],
+["art","___ Amazon is the longest river in South America.",["The","A","An","(nada)"],"Ríos, mares y océanos llevan the.",2],
+["art","I've got ___ homework to do tonight.",["a lot of","many","a few","several"],"Homework es incontable → a lot of / much.",2],
+["art","I'd like ___ information about the course.",["some","an","a","many"],"Information es incontable → some.",2],
+["art","___ people I met were very friendly.",["The","A","An","Much"],"Gente concreta (la que conocí) → the.",2],
+["art","There are ___ eggs left; we need to buy more.",["few","little","a little","much"],"Few (sin a) = casi ninguno, con contables.",3],
+["art","___ of the students passed. The exam was too difficult.",["None","No","Any","Nothing"],"None of + plural = ninguno de.",3],
+["art","The news ___ very good today.",["is","are","were","have"],"News es incontable y singular.",3],
+["art","My jeans ___ too tight.",["are","is","has","was"],"Jeans, trousers, glasses son siempre plurales.",3],
+["art","We need two ___ of bread.",["loaves","loafs","bread","loaf"],"Loaf → loaves (f → ves).",3],
+["art","Both of my ___ are teachers.",["brothers-in-law","brother-in-laws","brothers-in-laws","brother-in-law"],"En compuestos con guiones, el plural va en el sustantivo principal.",3],
+
+["adj","I'm ___ tired to go out tonight.",["too","enough","such","so much"],"Too + adjetivo + to.",1],
+["adj","She's very ___. She always helps people.",["kind","kindly","kindness","kinded"],"Después de be va adjetivo.",1],
+["adj","He's the ___ person I know.",["funniest","most funny","funnier","more funny"],"Funny → the funniest (y → iest).",2],
+["adj","She speaks English ___ than me.",["better","gooder","more good","best"],"Good/well → better.",2],
+["adj","My house is ___ from the station than yours.",["further","more far","farer","the furthest"],"Far → further / farther.",2],
+["adj","She ran ___ to catch the bus.",["fast","fastly","fastful","more fastly"],"Fast es adjetivo y adverbio a la vez.",2],
+["adj","I didn't do ___ in the test.",["well","good","best","goodly"],"Adverbio de good → well.",2],
+["adj","This bag is ___.",["hers","her","she","her's"],"Pronombre posesivo → hers (sin apóstrofo).",2],
+["adj","The instructions were ___. Nobody understood them.",["unclear","inclear","disclear","imclear"],"Clear → unclear.",2],
+["adj","I was ___ by the film. It was so slow.",["bored","boring","bore","boredom"],"-ed = cómo te sientes; -ing = cómo es la cosa.",2],
+["adj","The trip was ___. I loved it.",["amazing","amazed","amaze","amazes"],"La cosa que causa el sentimiento → -ing.",2],
+["adj","This is ___ than I expected.",["much easier","very easier","more easy","easiest"],"Para reforzar un comparativo → much / far / a lot (no very).",3],
+["adj","The ___ you practise, the better you get.",["more","most","much","many"],"The + comparativo…, the + comparativo.",3],
+["adj","It was ___ cold weather that we stayed at home.",["such","so","too","such a"],"Weather es incontable → such sin a.",3],
+["adj","That was ___ interesting lecture!",["such an","so an","such","so"],"Such + an + adjetivo + sustantivo singular.",3],
+["adj","It's ___ to drive without a licence.",["illegal","unlegal","inlegal","dislegal"],"Antes de l → il-: illegal.",3],
+["adj","Many English verbs are ___.",["irregular","unregular","inregular","disregular"],"Antes de r → ir-: irregular.",3],
+
+["tag","She can swim, ___?",["can't she","doesn't she","can she","isn't she"],"Se repite el modal en negativo.",1],
+["tag","A machine that washes dishes is a ___.",["dishwasher","washdish","dishes washer","washer of dishes"],"Compound noun: objeto + -er.",1],
+["tag","You've finished, ___?",["haven't you","didn't you","don't you","aren't you"],"Auxiliar have → haven't you.",2],
+["tag","I'm calling ___ ask about the job.",["to","for","so","because"],"Propósito → to + verbo.",2],
+["tag","___ of the bad weather, the flight was cancelled.",["Because","Although","Despite","So"],"Because of + sustantivo = a causa de.",2],
+["tag","I need to ___ what time the train leaves.",["find out","find up","find on","find off"],"Find out = averiguar.",2],
+["tag","She ___ in a small town in the north.",["grew up","grew on","grew out","grew in"],"Grow up = crecer, criarse.",2],
+["tag","Can you ___ this word in the dictionary?",["look up","look for","look after","look at"],"Look up = buscar información.",2],
+["tag","Nobody called, ___?",["did they","didn't they","did he","do they"],"Nobody es negativo → tag positivo con they.",3],
+["tag","He'd never been there before, ___?",["had he","hadn't he","would he","did he"],"He'd been = he had been; never es negativo → had he?",3],
+["tag","___ having a headache, she went to school.",["In spite of","Although","However","Even"],"In spite of / despite + -ing.",3],
+["tag","We left early ___ we wouldn't miss the bus.",["so that","because of","despite","unless"],"So that + oración = para que.",3],
+["tag","The meeting has been ___ until next week.",["put off","put on","put up","put out"],"Put off = posponer.",3],
+["tag","My car ___ on the motorway.",["broke down","broke up","broke out","broke in"],"Break down = averiarse.",3],
+["tag","I can't ___ this noise any longer.",["put up with","put off with","put on with","put down with"],"Put up with = soportar.",3],
+["tag","The TV is too loud. Please turn ___.",["it down","down it","it off down","down"],"Con pronombre, va entre verbo y partícula: turn it down.",3],
+
+["voc","We should ___ plastic bottles instead of throwing them away.",["recycle","rebuild","recall","repeat"],"Recycle = reciclar.",1],
+["voc","\"I passed my driving test!\" \"___\"",["Congratulations!","Bless you!","Never mind!","I'm sorry!"],"Buenas noticias → Congratulations!",1],
+["voc","\"I failed my exam.\" \"___\"",["Oh no, what a shame!","Congratulations!","Good for you!","Lucky you!"],"Malas noticias → What a shame / I'm sorry to hear that.",1],
+["voc","\"I'm really worried about my exam.\" \"___\"",["Don't worry, you'll be fine.","You're welcome.","Never mind.","Bless you."],"Animar a alguien → Don't worry, you'll be fine.",1],
+["voc","Our flight was ___ because of the storm.",["cancelled","closed","finished","stopped"],"Cancel a flight = cancelar un vuelo.",1],
+["voc","You need a ___ to travel to another country.",["passport","password","pass","ticket office"],"Passport = pasaporte.",1],
+["voc","Can you ___ me some money until Friday?",["lend","borrow","owe","pay back"],"Lend = prestar (dar). Borrow = pedir prestado.",2],
+["voc","I ___ 20 soles from my brother.",["borrowed","lent","lend","owed to"],"Borrow from = pedir prestado a alguien.",2],
+["voc","She ___ a lot of money in her new job.",["earns","wins","gains up","wins up"],"Earn = ganar con el trabajo. Win = ganar un premio.",2],
+["voc","The ___ broke into the house and stole the TV.",["burglars","shoplifters","pickpockets","judges"],"Burglar = ladrón de casas.",2],
+["voc","Turning off lights helps to ___ energy.",["save","spare","keep up","waste"],"Save energy = ahorrar energía.",2],
+["voc","Which phrase changes the subject?",["By the way, …","In conclusion, …","As a result, …","For example, …"],"By the way = por cierto, para cambiar de tema.",2],
+["voc","Which expression checks understanding?",["Does that make sense?","Make sense this?","Is it sense?","You make sense?"],"Does that make sense? / Is that clear?",2],
+["voc","\"Could you possibly ___ me a hand?\"",["give","make","take","do"],"Give someone a hand = ayudar.",2],
+["voc","Someone who never changes their mind is ___.",["stubborn","flexible","reliable","generous"],"Stubborn = terco.",2],
+["voc","Someone you can always trust is ___.",["reliable","mean","bossy","lazy"],"Reliable = confiable.",2],
+["voc","I'd like to ___ a complaint.",["make","do","say","take"],"Make a complaint = poner una queja.",2],
+["voc","Which phrase announces important news?",["Guess what? I've got some news.","By the way, how are you?","Anyway, see you.","Let me think."],"Guess what? / You'll never guess what…",2],
+["voc","\"Sorry, I don't follow you.\" means:",["I don't understand.","I don't agree.","I'm not coming.","I'm lost in the street."],"Follow = entender lo que alguien explica.",3],
+["voc","The weather was terrible, but ___ we had a good time.",["on the whole","on the hole","in whole","at whole"],"On the whole = en general (para generalizar).",3],
+["voc","If you ___ a goal, you succeed in doing it.",["achieve","reach out","arrive","win up"],"Achieve a goal = lograr una meta.",3],
+["voc","She ___ advantage of the opportunity.",["took","made","did","got"],"Take advantage of = aprovechar.",3],
+["voc","Another word for disadvantage is ___.",["drawback","drawdown","backdraw","setup"],"Drawback = inconveniente.",3],
+["voc","\"Do you mind if I sit here?\" (aceptar)",["No, not at all. Go ahead.","Yes, sit down.","Yes, of course.","I mind."],"Do you mind…? = ¿te molesta? → para aceptar se responde No.",3],
+["voc","I really ___ your help. Thank you.",["appreciate","thank","grateful","acknowledge to"],"Appreciate = agradecer, valorar.",3]
+];
+B2.forEach(q=>B.push(q));
+const DEF={ten:1,per:2,nar:2,fut:2,mod:2,con:2,pas:2,rep:2,rel:2,ger:2,art:1,adj:1,tag:2,voc:1};
+const LV=i=>B[i][4]||DEF[B[i][0]];
+const LN=["","Básico","Intermedio","Intermedio alto"];
+/* Más ejemplos para la teoría: [inglés, español] */
+const TX={
+ten:[["I get up at 6 every day.","Me levanto a las 6 todos los días."],["She doesn't work on Sundays.","Ella no trabaja los domingos."],["They're studying for the exam right now.","Están estudiando para el examen ahora mismo."],["I'm living with my aunt this month.","Este mes vivo con mi tía (temporal)."],["We didn't go out last night.","No salimos anoche."],["Did you see the match?","¿Viste el partido?"],["I've never tried ceviche with octopus.","Nunca he probado ceviche de pulpo."],["She's broken her arm, so she can't write.","Se ha roto el brazo, así que no puede escribir."],["We're going to move to Arequipa next year.","Nos vamos a mudar a Arequipa el próximo año."],["He's been to Cusco twice (y volvió). / He's gone to Cusco (sigue allí).","Diferencia entre been y gone."]],
+per:[["I've just seen your message.","Acabo de ver tu mensaje."],["Have you called her yet?","¿Ya la llamaste?"],["The film has already started.","La película ya empezó."],["We've known each other since 2018.","Nos conocemos desde 2018."],["She's worked here for six months.","Trabaja aquí desde hace seis meses."],["I've been learning English for three years.","Llevo tres años aprendiendo inglés."],["You're wet! Have you been swimming?","¡Estás mojado! ¿Has estado nadando?"],["I've read 50 pages (cantidad) / I've been reading all day (duración).","Simple vs. continuous."],["When I arrived, everyone had gone home.","Cuando llegué, todos se habían ido."],["He moved to Lima ten years ago.","Se mudó a Lima hace diez años."]],
+nar:[["I was having a shower when the lights went out.","Me estaba duchando cuando se fue la luz."],["While I was cooking, my sister was setting the table.","Mientras yo cocinaba, mi hermana ponía la mesa."],["The party had finished by the time we arrived.","La fiesta ya había terminado cuando llegamos."],["She had been studying for hours, so she was exhausted.","Había estado estudiando horas, así que estaba agotada."],["I used to play the guitar, but I stopped.","Antes tocaba la guitarra, pero lo dejé."],["Did you use to wear glasses?","¿Usabas lentes antes?"],["On Sundays, we would visit my grandparents.","Los domingos solíamos visitar a mis abuelos."],["There didn't use to be so much traffic.","Antes no había tanto tráfico."],["I'm used to working at night.","Estoy acostumbrado a trabajar de noche."],["It was a cold morning. The wind was blowing and nobody was in the street.","Descripción de fondo con past continuous."]],
+fut:[["The phone's ringing. I'll answer it!","Suena el teléfono. ¡Yo contesto! (decisión del momento)"],["I'm going to start a new course in March.","Voy a empezar un curso en marzo (plan)."],["I'm meeting Carlos at 7.","Me reúno con Carlos a las 7 (cita acordada)."],["This time next week, I'll be lying on the beach.","La próxima semana a esta hora estaré echado en la playa."],["By the end of the year, I'll have saved 2000 soles.","Para fin de año habré ahorrado 2000 soles."],["I'll text you when I arrive.","Te escribo cuando llegue."],["You won't pass unless you study.","No aprobarás a menos que estudies."],["Take a jacket in case it gets cold.","Lleva una casaca por si hace frío."],["It's likely to be sunny tomorrow.","Probablemente esté soleado mañana."],["He definitely won't come. / He might come later.","Seguro que no viene. / Puede que venga más tarde."]],
+mod:[["My grandmother could read when she was four.","Mi abuela sabía leer a los cuatro años."],["I managed to / was able to fix the computer.","Logré arreglar la computadora."],["You must wear a helmet. / I must call my mum.","Obligación (regla / personal)."],["You don't have to come if you're busy.","No tienes que venir si estás ocupado."],["You mustn't use your phone during the exam.","No debes usar el celular en el examen (prohibido)."],["You should try the lomo saltado.","Deberías probar el lomo saltado."],["He's not answering. He might be asleep.","No contesta. Puede que esté dormido."],["The lights are off. They can't be at home.","Las luces están apagadas. No pueden estar en casa."],["She must have forgotten our meeting.","Debe de haber olvidado nuestra reunión."],["I shouldn't have said that.","No debí haber dicho eso."]],
+con:[["If you mix red and white, you get pink.","Si mezclas rojo y blanco, obtienes rosado."],["If you study, you'll pass.","Si estudias, aprobarás."],["If I had a car, I'd drive to work.","Si tuviera auto, iría al trabajo manejando."],["If I were you, I'd talk to her.","Yo que tú, hablaría con ella."],["If we had left earlier, we wouldn't have missed the flight.","Si hubiéramos salido antes, no habríamos perdido el vuelo."],["What would you do if you saw a ghost?","¿Qué harías si vieras un fantasma?"],["I wish I lived closer to the university.","Ojalá viviera más cerca de la universidad."],["I wish I hadn't spent all my money.","Ojalá no hubiera gastado todo mi dinero."],["If only I could sing!","¡Ojalá pudiera cantar!"],["I wish you would listen to me.","Ojalá me escucharas (queja)."]],
+pas:[["Spanish is spoken in Peru.","En Perú se habla español."],["The museum was opened in 1990.","El museo fue inaugurado en 1990."],["The road is being repaired.","La pista está siendo reparada."],["Two people have been arrested.","Dos personas han sido detenidas."],["The house had been sold before we saw it.","La casa ya había sido vendida antes de que la viéramos."],["The results will be published online.","Los resultados se publicarán en línea."],["This form must be signed.","Este formulario debe ser firmado."],["Penicillin was discovered by Fleming.","La penicilina fue descubierta por Fleming."],["I had my car washed.","Hice lavar mi auto."],["She's getting her nails done.","Se está haciendo las uñas (alguien se las hace)."]],
+rep:[["\"I'm hungry.\" → He said (that) he was hungry.","Am → was."],["\"I'm working.\" → She said she was working.","Continuous → past continuous."],["\"I've finished.\" → He said he had finished.","Present perfect → past perfect."],["\"I'll call you.\" → She said she would call me.","Will → would."],["\"Where are you going?\" → He asked me where I was going.","Pregunta indirecta con orden normal."],["\"Do you like it?\" → She asked if I liked it.","Sí/no → if."],["\"Sit down, please.\" → He asked me to sit down.","Pedido → ask + to."],["\"Don't be late.\" → She told us not to be late.","Orden negativa → not to."],["\"Why don't we eat out?\" → He suggested eating out.","Suggest + -ing."],["\"I'll pay.\" → She offered to pay.","Offer + to."]],
+rel:[["The teacher who helped me is from Chile.","El profesor que me ayudó es de Chile."],["The phone which/that I bought is great.","El celular que compré es genial."],["The phone I bought is great.","(Sin pronombre: es objeto)"],["The girl whose bag was stolen called the police.","La chica cuyo bolso fue robado llamó a la policía."],["That's the café where we met.","Ese es el café donde nos conocimos."],["I'll never forget the day when I graduated.","Nunca olvidaré el día en que me gradué."],["My mother, who is a nurse, works at night.","Mi madre, que es enfermera, trabaja de noche."],["Lima, which is the capital, has 10 million people.","Lima, que es la capital, tiene 10 millones de habitantes."],["He didn't call me, which made me angry.","No me llamó, lo cual me molestó."],["The house (that) I grew up in has been sold.","La casa en la que crecí ha sido vendida."]],
+ger:[["I hate getting up early.","Odio levantarme temprano."],["Running is my favourite sport.","Correr es mi deporte favorito."],["She's good at solving problems.","Ella es buena resolviendo problemas."],["Thank you for helping me.","Gracias por ayudarme."],["I hope to see you soon.","Espero verte pronto."],["We agreed to meet at 5.","Quedamos en vernos a las 5."],["I came here to learn English.","Vine aquí para aprender inglés."],["My parents let me go to the party.","Mis padres me dejaron ir a la fiesta."],["I'll never forget meeting you.","Nunca olvidaré haberte conocido."],["Don't forget to lock the door.","No olvides cerrar la puerta con llave."]],
+art:[["I've got a cat and a dog. The cat is black.","Primera mención a; luego the."],["She's an architect.","Es arquitecta."],["Life is beautiful.","La vida es bella (general, sin artículo)."],["The Pacific Ocean is huge.","El océano Pacífico es enorme."],["There's a bank near here. / There are two banks.","There is / there are."],["How many brothers have you got? / How much time do we have?","Many (contables) / much (incontables)."],["I've got a few friends here, so I'm not lonely.","Tengo algunos amigos (positivo)."],["I've got few friends here. I feel lonely.","Tengo pocos amigos (negativo)."],["Could I have some water? / Is there any juice?","Some en ofrecimientos y pedidos; any en preguntas."],["My parents' car / the women's team / James's book","Posesivos con 's y '."]],
+adj:[["Give it to me. / I saw them yesterday.","Pronombres objeto."],["Is this yours? No, it's theirs.","Pronombres posesivos."],["This shirt is nicer than that one.","Comparativo."],["It's the most expensive restaurant in town.","Superlativo."],["My exam was worse than I thought.","Bad → worse."],["She's not as tall as her brother.","No tan alta como su hermano."],["He speaks quietly. / He drives well.","Adverbios de modo."],["I usually have breakfast at 7. / I'm never late.","Adverbios de frecuencia."],["It's too expensive. I can't buy it. / It's cheap enough.","Too vs. enough."],["It was so hot! / It was such a hot day!","So + adjetivo / such + a + adjetivo + sustantivo."]],
+tag:[["It's cold today, isn't it?","Hace frío hoy, ¿no?"],["You don't eat meat, do you?","No comes carne, ¿verdad?"],["He can drive, can't he?","Sabe manejar, ¿no?"],["Although I was tired, I went to the gym.","Aunque estaba cansado, fui al gimnasio."],["Despite being tired, I went to the gym.","A pesar de estar cansado…"],["It was raining. However, we went for a walk.","Llovía. Sin embargo, salimos a caminar."],["I was late because of the traffic.","Llegué tarde por el tráfico."],["Could you pick me up at 8?","¿Puedes recogerme a las 8?"],["I've run out of money.","Me quedé sin dinero."],["Please switch off your phones. Switch them off now.","Phrasal verb separable con pronombre."]],
+voc:[["Could I have the menu, please?","¿Me trae la carta, por favor?"],["I'd like to book a double room for two nights.","Quisiera reservar una habitación doble por dos noches."],["Excuse me, is there a pharmacy near here?","Disculpe, ¿hay una farmacia cerca?"],["Hello, could I speak to Ms. Ruiz, please?","Hola, ¿podría hablar con la Sra. Ruiz?"],["I'm afraid I can't make it on Friday.","Me temo que no puedo el viernes."],["That's a great idea! / I'm not so sure about that.","Responder a sugerencias."],["Sorry to bother you, but could you help me?","Perdón por molestar, ¿me podría ayudar?"],["What a relief! / Thank goodness!","¡Qué alivio!"],["I hope I get the job, but I'm worried about the interview.","Hablar de esperanzas y preocupaciones."],["First, you mix the flour and eggs. Then, you add the milk.","Explicar un proceso."]]
+};
+
+const K="ingles-quiz-v1",K2="ingles-app-v2",esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtQ=s=>esc(s).replace(/___/g,'<span class="blank" aria-label="espacio"></span>');
+const blank=()=>({name:"",st:{},sel:Object.keys(T),day:{},xp:0,done:{},streak:{n:0,last:""},goal:{d:"",x:0},t:0});
+let S=blank();
+/* ---------- almacenamiento local por perfil ---------- */
+let canStore=true;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){canStore=false}}};
+try{localStorage.setItem(K2+"-t","1");localStorage.removeItem(K2+"-t")}catch(e){canStore=false}
+const slug=n=>n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"usuario";
+let names=ls.get(K2+":names")||[];
+const saveLocal=()=>{if(!S.name)return;ls.set(K2+":p:"+slug(S.name),S);if(!names.includes(S.name)){names.push(S.name);ls.set(K2+":names",names)}ls.set(K2+":cur",S.name)};
+const save=()=>{S.t=Date.now();saveLocal();cloudSave()};
+/* ---------- nube: Supabase. Pega aquí tus dos datos (Project URL y clave pública) ---------- */
+const SB_URL="https://qbypmjpdiugqzvqeyrak.supabase.co";            // ej. https://abcdefghijkl.supabase.co
+const SB_KEY="sb_publishable_SqrKap0rrqaXrQbebAvbYg_bdKmVT-C"; // empieza con sb_publishable_ o con eyJ
+const cloudOn=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SB_URL)&&SB_KEY.length>20;
+let PIN="",cloudTimer=null,sync={st:cloudOn?"idle":"off",at:0};
+async function rpc(fn,body){
+ const h={"Content-Type":"application/json",apikey:SB_KEY};if(SB_KEY.startsWith("eyJ"))h.Authorization="Bearer "+SB_KEY;
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+ try{const res=await fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal:ctl.signal});
+  const j=await res.json().catch(()=>null);if(!res.ok)throw new Error((j&&(j.message||j.hint))||("HTTP "+res.status));return j}
+ finally{clearTimeout(tm)}
+}
+function cloudSave(){if(!cloudOn||!S.name||!PIN)return;clearTimeout(cloudTimer);sync.st="pending";cloudTimer=setTimeout(pushNow,1500)}
+async function pushNow(){
+ if(!cloudOn||!S.name||!PIN)return;
+ try{const res=await rpc("guardar_perfil",{p_nombre:S.name,p_pin:PIN,p_datos:S});if(res&&res.error)throw new Error(res.error);sync={st:"ok",at:Date.now()}}
+ catch(e){sync.st="err"}
+ if(!R&&tab==="me"&&S.name)render();
+}
+window.addEventListener("online",()=>{if(sync.st==="err"||sync.st==="pending")pushNow()});
+const ERR={PIN_INCORRECTO:"Ese nombre ya existe y el PIN no coincide. Si no es tu perfil, usa otro nombre (por ejemplo, añade tu apellido).",BLOQUEADO:"Demasiados intentos con PIN incorrecto. Espera 15 minutos.",NOMBRE_INVALIDO:"El nombre debe tener entre 2 y 30 caracteres.",PIN_INVALIDO:"El PIN debe tener 4 números."};
+async function useProfile(n,pin){
+ n=(n||"").trim().slice(0,30);pin=(pin||"").trim();
+ const msg=t=>{const m=document.getElementById("wmsg");if(m)m.textContent=t};
+ if(n.length<2)return msg(ERR.NOMBRE_INVALIDO);
+ if(cloudOn&&!/^\d{4}$/.test(pin))return msg(ERR.PIN_INVALIDO);
+ const loc=ls.get(K2+":p:"+slug(n));let nx={...blank(),...(loc||{}),name:n};
+ if(cloudOn){
+  msg("Entrando…");let res=null;
+  try{res=await rpc("entrar",{p_nombre:n,p_pin:pin})}
+  catch(e){if(!loc||ls.get(K2+":pin:"+slug(n))!==pin)return msg("No se pudo conectar con el servidor. Revisa tu internet e inténtalo de nuevo.")}
+  if(res&&res.error)return msg(ERR[res.error]||res.error);
+  const rd=res&&res.datos;
+  if(rd&&rd.t>(nx.t||0))nx={...blank(),...rd,name:res.nombre||n};
+  PIN=pin;S=nx;ls.set(K2+":pin:"+slug(n),pin);
+  if(!loc&&!S.t)migrate();
+  saveLocal();
+  if(res&&(!rd||!rd.t||(S.t||0)>rd.t))pushNow();else if(res)sync={st:"ok",at:Date.now()};else sync.st="err";
+ }else{S=nx;if(!loc&&!S.t)migrate();saveLocal()}
+ tab="path";render();
+}
+async function refreshCloud(){ // al abrir la app: trae lo guardado desde otro equipo
+ if(!cloudOn||!S.name||!PIN)return;
+ try{const res=await rpc("entrar",{p_nombre:S.name,p_pin:PIN});if(!res||res.error)return;
+  const rd=res.datos;if(rd&&rd.t>(S.t||0)){S={...blank(),...rd,name:S.name};saveLocal();sync={st:"ok",at:Date.now()};if(!R)render()}
+  else if(!rd||!rd.t||(S.t||0)>rd.t)pushNow();else sync={st:"ok",at:Date.now()}}catch(e){sync.st="err"}
+}
+function syncText(){
+ if(!cloudOn)return canStore?"Tu avance se guarda en este navegador. Para seguir en otro celular o PC, usa tu código.":"Este navegador no permite guardar datos. Copia tu código al terminar.";
+ return sync.st==="ok"?"Guardado en la nube. Entra con tu nombre y PIN en cualquier celular o PC.":sync.st==="err"?"Sin conexión con la nube. Tu avance está a salvo en este equipo y se subirá cuando vuelva internet.":sync.st==="pending"?"Guardando en la nube…":"Conectando con la nube…";
+}
+function migrate(){ // progreso de la versión anterior, solo una vez
+ const o=ls.get(K);if(!o||ls.get(K2+":migrated"))return;ls.set(K2+":migrated",1);
+ S.st=o.st||{};S.sel=o.sel||S.sel;let c=0;for(const k in S.st)c+=S.st[k].c;S.xp=c*10;
+ LES.forEach(l=>{if(l.u<(o.lv||1))S.done[l.id]=1});save();
+}
+/* ---------- camino de lecciones ---------- */
+const LES=[];[1,2,3].forEach(u=>{Object.keys(T).forEach(k=>LES.push({id:u+"-"+k,u,k}));LES.push({id:u+"-x",u,k:null})});
+const UN=["","Básico","Intermedio","Intermedio alto"];
+const passed=id=>(S.done[id]||0)>=.75;
+const unlocked=i=>i===0||passed(LES[i-1].id);
+const curIdx=()=>{const i=LES.findIndex(l=>!passed(l.id));return i<0?LES.length-1:i};
+const curUnit=()=>LES[curIdx()].u;
+const reached=u=>unlocked(LES.findIndex(l=>l.u===u));
+function lessonIds(l){
+ const all=B.map((q,i)=>i),n=l.k?8:15;
+ const pool=l.k?all.filter(i=>B[i][0]===l.k):all.filter(i=>LV(i)<=l.u);
+ const w=i=>{const d=LV(i)-l.u;const s=S.st[i];return (d===0?10:d<0?6+d:4-d*2)+(s&&s.last===0?2:0)-(s?s.c*.4:0)+Math.random()*2};
+ const ids=pool.map(i=>[i,w(i)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+ if(!l.k){const m={};return pool.map(i=>[i,(LV(i)===l.u?5:0)+Math.random()*3]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]).filter(i=>(m[B[i][0]]=(m[B[i][0]]||0)+1)<=2).slice(0,n)}
+ return ids;
+}
+/* ---------- XP, nivel de jugador, racha, meta diaria ---------- */
+const GOAL=50;
+function plv(x){let n=1,need=100;while(x>=need){x-=need;n++;need+=50}return{n,cur:x,need}}
+const ymd=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const today=()=>ymd(new Date());
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+function addXP(x){S.xp+=x;const d=today();if(S.goal.d!==d)S.goal={d,x:0};S.goal.x+=x;
+ if(S.streak.last!==d){S.streak.n=S.streak.last===yest()?S.streak.n+1:1;S.streak.last=d}}
+const streakNow=()=>S.streak.last===today()||S.streak.last===yest()?S.streak.n:0;
+const goalNow=()=>S.goal.d===today()?S.goal.x:0;
+/* ---------- utilidades ---------- */
+const app=document.getElementById("app");
+let R=null,tab="path",back="home";
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wrongIds=()=>B.map((q,i)=>i).filter(i=>S.st[i]&&S.st[i].last===0);
+function totals(){let a=0,c=0;for(const k in S.st){a+=S.st[k].n;c+=S.st[k].c}return{a,c,p:a?Math.round(c/a*100):0}}
+function pick(n,ids,lvl){
+ const pool=ids||B.map((q,i)=>i).filter(i=>S.sel.includes(B[i][0]));
+ const w=i=>{const s=S.st[i];if(!s)return 2+Math.random();return (s.last===0?3:0)+(s.n-s.c)*.5-s.c*.3+Math.random()*1.5};
+ const lb=i=>{if(!lvl)return 0;const L=LV(i);return L===lvl?3:L<lvl?.5:-6};
+ return pool.map(i=>[i,w(i)+lb(i)]).sort((x,y)=>y[1]-x[1]).slice(0,n).map(x=>x[0]);
+}
+/* Código de progreso (copiar/pegar) */
+function toCode(){
+ const st=Object.entries(S.st).map(([i,v])=>[i,v.n,v.c,v.last].join(".")).join("_");
+ const o={v:2,name:S.name,xp:S.xp,done:Object.keys(S.done).filter(passed).join("."),sel:S.sel.join("."),st,sk:S.streak};
+ return "ENG-"+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,"");
+}
+function fromCode(c){
+ c=c.trim().replace(/^ENG-/,"").replace(/\s+/g,"");
+ const o=JSON.parse(decodeURIComponent(escape(atob(c))));
+ if(o.v!==1&&o.v!==2)throw 0;
+ const st={};if(o.st)o.st.split("_").forEach(x=>{const [i,n,cc,l]=x.split(".").map(Number);if(B[i]&&n>=0)st[i]={n,c:cc,last:l}});
+ S.st=st;S.sel=o.sel?o.sel.split(".").filter(k=>T[k]):Object.keys(T);
+ if(o.v===2){S.xp=Math.max(0,o.xp|0);S.done={};(o.done||"").split(".").forEach(id=>{if(LES.some(l=>l.id===id))S.done[id]=1});if(o.sk&&typeof o.sk.n==="number")S.streak={n:o.sk.n|0,last:String(o.sk.last||"")}}
+ else{let cc=0;for(const k in st)cc+=st[k].c;S.xp=cc*10;S.done={};LES.forEach(l=>{if(l.u<(o.lv||1))S.done[l.id]=1})}
+ save();
+}
+/* ---------- vistas ---------- */
+function welcome(pre=""){
+ R=null;
+ app.innerHTML=`<header class="top"><div class="in"><h1>English practice</h1><p>Bachillerato · Intermedio concluido · ${B.length} preguntas</p></div></header>
+ <main class="wrap"><h2>Entra a tu perfil</h2><p class="note" style="margin-top:0">${cloudOn?"Escribe tu nombre y un PIN de 4 números. Con esos dos datos recuperas tu avance en cualquier celular o PC, sin correo ni contraseña.":"Solo tu nombre, sin contraseña ni correo. Tu avance queda guardado en este navegador."}</p>
+ <form id="nf"><label class="fl" for="nm">Nombre</label><input id="nm" maxlength="30" autocomplete="username" placeholder="Ej. Ana Torres" value="${esc(pre)}">
+ ${cloudOn?'<label class="fl" for="pin">PIN de 4 números</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="••••">':""}
+ <button class="btn" style="width:100%;margin-top:14px">Entrar</button><p id="wmsg" class="note" role="status"></p></form>
+ ${cloudOn?'<p class="note">¿Primera vez? Elige un nombre y un PIN nuevos y se crea tu perfil. Anota tu PIN: no se puede recuperar.</p>':""}
+ ${names.length?`<h2>Perfiles usados en este equipo</h2><div class="chips">${names.map(n=>`<button class="chip" data-nm="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}</main>`;
+ if(pre){const f=document.getElementById("pin");if(f)f.focus()}
+}
+function head(){
+ const p=plv(S.xp),g=Math.min(goalNow(),GOAL),sk=streakNow();
+ return `<header class="top"><div class="in"><div class="hrow"><h1>Hola, ${esc(S.name)}</h1><span class="badge">Nivel ${p.n}</span></div>
+ <div class="stats"><div class="stat"><b>${sk}</b><span>día${sk===1?"":"s"} de racha</span></div><div class="stat"><b>${S.xp}</b><span>XP total</span></div><div class="stat"><b>${g}/${GOAL}</b><span>meta de hoy</span></div></div>
+ <div class="xpb" aria-label="Progreso al siguiente nivel"><i style="width:${p.cur/p.need*100}%"></i></div><p class="small">${p.need-p.cur} XP para el nivel ${p.n+1}</p></div></header>`;
+}
+function nav(){return `<nav class="nav">${[["path","Camino"],["prac","Practicar"],["th","Teoría"],["me","Perfil"]].map(([k,v])=>`<button data-tab="${k}" aria-current="${tab===k}">${v}</button>`).join("")}</nav>`}
+function render(){
+ if(!S.name)return welcome();
+ R=null;back="home";
+ const body=tab==="path"?pathView():tab==="prac"?pracView():tab==="th"?thView():meView();
+ app.innerHTML=head()+`<main class="wrap">${body}</main>`+nav();
+ if(tab==="path"){const c=document.querySelector(".node.cur");if(c&&c.scrollIntoView)c.scrollIntoView({block:"center"})}
+}
+const OFF=[0,46,72,46,0,-46,-72,-46];
+function pathView(){
+ const ci=curIdx();let out="";
+ [1,2,3].forEach(u=>{
+  const ls_=LES.map((l,i)=>[l,i]).filter(([l])=>l.u===u),nDone=ls_.filter(([l])=>passed(l.id)).length;
+  out+=`<section class="unit"><div class="uhead"><div><b>Unidad ${u} · ${UN[u]}</b><small>${nDone}/${ls_.length} lecciones</small></div>
+  ${!passed(u+"-x")&&(u===1||reached(u-1))&&ci<LES.findIndex(l=>l.id===u+"-x")?`<button class="skip" data-les="${u}-x">Prueba para saltar</button>`:""}</div><div class="path">`;
+  ls_.forEach(([l,i],j)=>{
+   const ok=passed(l.id),open=unlocked(i),isCur=i===ci&&!ok,perfect=(S.done[l.id]||0)>=1;
+   const name=l.k?T[l.k]:"Repaso de unidad";
+   out+=`<div class="step" style="--x:${OFF[j%8]}px"><button class="node${ok?" ok":""}${isCur?" cur":""}${l.k?"":" cp"}${perfect?" gold":""}" data-les="${l.id}" ${open?"":"disabled"} aria-label="${esc(name)}${ok?", completada":open?"":", bloqueada"}">${ok?"✓":l.k?j+1:"★"}</button>
+   <span class="lbl">${esc(name)}${isCur?"<em>Empieza aquí</em>":""}</span></div>`});
+  out+=`</div></section>`});
+ return out+`<p class="note">Aprueba cada lección con 6/8 para desbloquear la siguiente. El repaso de unidad pide 12/15. ¿Ya sabes un nivel? Usa “Prueba para saltar”.</p>`;
+}
+function pracView(){
+ const w=wrongIds().length,nSel=B.filter(q=>S.sel.includes(q[0])).length,u=curUnit();
+ return `<h2>Práctica libre</h2><div class="modes">
+ <button class="mode" data-m="quick" ${nSel?"":"disabled"}><span class="n">10</span><span><b>Ronda rápida</b><small>Unidad ${u} · ${UN[u]}. Respuesta y explicación al momento</small></span></button>
+ <button class="mode" data-m="sim" ${nSel?"":"disabled"}><span class="n">30</span><span><b>Simulacro de examen</b><small>Todos los niveles, sin ayudas; repaso al final</small></span></button>
+ <button class="mode" data-m="err" ${w?"":"disabled"}><span class="n">${Math.min(w,15)}</span><span><b>Repasar mis errores</b><small>${w?"Preguntas que fallaste la última vez":"Aún no tienes errores guardados"}</small></span></button></div>
+ <h2>Temas (${nSel} preguntas)</h2><div class="chips">${Object.entries(T).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${S.sel.includes(k)}">${esc(v)}<em>${B.filter(q=>q[0]===k).length}</em></button>`).join("")}</div>
+ <button class="link" id="all">${S.sel.length===Object.keys(T).length?"Quitar todos":"Marcar todos"}</button>`;
+}
+function thView(){return `<h2>Teoría</h2><div class="tlist">${Object.entries(T).map(([k,v],n)=>`<button class="mode" data-th="${k}"><span class="n">${n+1}</span><span><b>${esc(v)}</b></span></button>`).join("")}</div>`}
+function meView(){
+ const t=totals(),others=names.filter(n=>n!==S.name);
+ return `<h2>Tu perfil</h2><div class="lvl"><div><b>${esc(S.name)}</b><small>${t.a} respuestas · ${t.a?t.p+"% de aciertos":"sin respuestas aún"} · ${LES.filter(l=>passed(l.id)).length}/${LES.length} lecciones</small></div></div>
+ <p class="note">${esc(syncText())}</p>
+ <h2>Cambiar de usuario</h2><div class="chips">${others.map(n=>`<button class="chip" data-nm="${esc(n)}">${esc(n)}</button>`).join("")}<button class="chip" id="newu">+ Otro nombre</button><button class="chip" id="logout">Cerrar sesión</button></div>
+ <h2>Código de progreso</h2><p class="note" style="margin-top:0">Respaldo manual de tu avance, por si acaso.</p>
+ <div class="modes"><button class="mode" id="cp"><span class="n">⧉</span><span><b>Copiar mi código</b><small>Nivel ${plv(S.xp).n}, ${Object.keys(S.st).length} preguntas respondidas</small></span></button></div>
+ <textarea id="code" rows="3" placeholder="Pega aquí tu código (empieza con ENG-)"></textarea>
+ <button class="btn" id="load" style="width:100%;margin-top:8px">Cargar código</button><p id="msg" class="note" role="status"></p>
+ ${t.a?'<button class="link" id="reset">Borrar el progreso de este usuario</button>':""}`;
+}
+/* ---------- rondas ---------- */
+function start(mode,topic){
+ let ids;
+ if(mode==="les"){const l=LES.find(x=>x.id===topic);ids=lessonIds(l)}
+ else ids=mode==="err"?pick(15,wrongIds()):mode==="topic"?pick(10,B.map((q,i)=>i).filter(i=>B[i][0]===topic),curUnit()):mode==="sim"?pick(30):pick(10,null,curUnit());
+ if(!ids.length)return;
+ R={mode,topic,i:0,xp:0,qs:shuf(ids).map(id=>({id,o:shuf([0,1,2,3]),a:null}))};
+ quiz();window.scrollTo(0,0);
+}
+function quiz(){
+ const q=R.qs[R.i],b=B[q.id],done=q.a!==null,live=R.mode!=="sim",show=done&&live;
+ const L="ABCD",title=R.mode==="les"?(LES.find(x=>x.id===R.topic).k?"Lección · "+T[b[0]]:"Repaso de unidad"):T[b[0]];
+ app.innerHTML=`<main class="wrap"><div class="meta"><span>${esc(title)}</span><span>${R.i+1} / ${R.qs.length}</span></div>
+ <div class="bar"><i style="width:${(R.i+(done?1:0))/R.qs.length*100}%"></i></div>
+ <p class="q">${fmtQ(b[1])}</p><div class="opts" role="group">${q.o.map((oi,k)=>{
+  let c="opt";if(done){if(show&&oi===0)c+=" ok";else if(show&&oi===q.a)c+=" bad";else if(!show&&oi===q.a)c+=" pick"}
+  return `<button class="${c}" data-o="${oi}" ${show?"disabled":""}><span class="bub">${L[k]}</span><span>${esc(b[2][oi])}</span></button>`}).join("")}</div>
+ ${show?`<div class="exp"><b>${q.a===0?"¡Correcto! +10 XP":"Respuesta: "+esc(b[2][0])}</b>${esc(b[3])}<br><button class="link" data-th="${b[0]}">Ver teoría de este tema</button></div>`:""}</main>
+ <div class="dock"><div class="in"><button class="btn ghost" id="quit">Salir</button>
+ ${R.mode==="sim"&&R.i>0?'<button class="btn ghost" id="prev">Atrás</button>':""}
+ <button class="btn" id="next" ${done?"":"disabled"}>${R.i===R.qs.length-1?"Ver resultado":"Siguiente"}</button></div></div>`;
+}
+function answer(oi){
+ const q=R.qs[R.i];if(R.mode!=="sim"&&q.a!==null)return;
+ q.a=oi;if(R.mode!=="sim")record(q);quiz();
+}
+function record(q){
+ const s=S.st[q.id]||{n:0,c:0};s.n++;if(q.a===0)s.c++;s.last=q.a===0?1:0;S.st[q.id]=s;
+ const d=today();S.day={[d]:(S.day[d]||0)+1};
+ if(q.a===0){addXP(10);R.xp+=10}else addXP(0);
+ save();
+}
+function finish(){
+ if(R.mode==="sim")R.qs.forEach(record);
+ const ok=R.qs.filter(q=>q.a===0).length,n=R.qs.length,p=ok/n,lvBefore=plv(S.xp-R.xp).n;
+ let msg="";
+ if(R.mode==="les"){const l=LES.find(x=>x.id===R.topic),need=l.k?.75:.8,prev=S.done[l.id]||0;
+  if(p>=need){const bonus=l.k?20:50;if(prev<need){addXP(bonus);R.xp+=bonus}S.done[l.id]=Math.max(prev,p);
+   if(!l.k)LES.forEach(x=>{if(x.u<=l.u&&!passed(x.id))S.done[x.id]=.75});
+   msg=l.k?`¡Lección aprobada!${prev<need?` +${bonus} XP extra.`:""} ${p===1?"Perfecta: corona dorada.":""}`:`¡Unidad ${l.u} superada! +${bonus} XP. ${l.u<3?"Se abrió la unidad "+(l.u+1)+".":"Completaste todo el camino."}`}
+  else{S.done[l.id]=Math.max(prev,p);msg=`Necesitas ${l.k?"6 de 8":"12 de 15"} para aprobar. Revisa la teoría y vuelve a intentarlo.`}
+  save()}
+ const lvAfter=plv(S.xp).n;if(lvAfter>lvBefore)msg+=` ¡Subiste al nivel ${lvAfter}!`;
+ const by={};R.qs.forEach(q=>{const t=B[q.id][0];by[t]=by[t]||[0,0];by[t][1]++;if(q.a===0)by[t][0]++});
+ const bad=R.qs.filter(q=>q.a!==0),win=R.mode!=="les"||passed(R.topic);
+ app.innerHTML=`<main class="wrap"><h2>Resultado</h2><div class="score">${ok}/${n}</div><p class="up${win?"":" no"}">+${R.xp} XP. ${esc(msg)}</p>
+ <p>${Math.round(p*100)}% de aciertos. ${p>=.8?"¡Muy bien!":p>=.6?"Bien. Repasa los temas en rojo.":"Sigue practicando; repasa las explicaciones."}</p>
+ ${Object.keys(by).length>1?`<h2>Por tema</h2>${Object.entries(by).map(([t,[c,m]])=>`<div class="row"><div class="t"><span>${esc(T[t])}</span><span>${c}/${m}</span></div><div class="bar"><i style="width:${c/m*100}%;background:${c/m>=.7?"var(--ok)":"var(--bad)"}"></i></div></div>`).join("")}`:""}
+ ${bad.length?`<h2>Tus errores</h2>${bad.map(q=>{const b=B[q.id];return `<div class="rev"><p>${fmtQ(b[1])}</p><p class="yo">Marcaste: ${esc(b[2][q.a])}</p><p class="ok">Correcta: ${esc(b[2][0])}</p><small>${esc(b[3])}</small></div>`}).join("")}`:"<p>Sin errores. ¡Excelente!</p>"}</main>
+ <div class="dock"><div class="in"><button class="btn ghost" id="quit">${R.mode==="les"?"Camino":"Inicio"}</button><button class="btn" id="again">${R.mode==="les"?(win?"Siguiente lección":"Reintentar"):"Otra ronda"}</button></div></div>`;
+ R.done=true;window.scrollTo(0,0);
+}
+function next(){if(R.i<R.qs.length-1){R.i++;quiz();window.scrollTo(0,0)}else finish()}
+function theory(k){
+ const fromQ=R&&!R.done;const ks=Object.keys(T),n=ks.indexOf(k);
+ app.innerHTML=`<main class="wrap"><div class="meta"><span>Teoría ${n+1} / ${ks.length}</span></div><h2 style="font-size:26px;margin-top:6px">${esc(T[k])}</h2><div class="th">${TH[k]}<h3>Más ejemplos</h3><ul class="exl">${TX[k].map(([e,t])=>`<li><b>${esc(e)}</b><br><span>${esc(t)}</span></li>`).join("")}</ul></div>
+ ${fromQ?"":`<p style="margin-top:22px">${n<ks.length-1?`<button class="link" data-th="${ks[n+1]}">Siguiente tema: ${esc(T[ks[n+1]])} →</button>`:""}</p>`}</main>
+ <div class="dock"><div class="in">${fromQ?'<button class="btn" id="toq">Volver a la pregunta</button>':`<button class="btn ghost" id="quit">Atrás</button><button class="btn" data-pt="${k}">Practicar este tema</button>`}</div></div>`;
+ window.scrollTo(0,0);
+}
+/* ---------- eventos ---------- */
+app.addEventListener("submit",e=>{e.preventDefault();const p=document.getElementById("pin");useProfile(document.getElementById("nm").value,p?p.value:"")});
+app.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t||t.closest("form"))return;
+ if(t.dataset.tab){tab=t.dataset.tab;render();window.scrollTo(0,0);return}
+ if(t.dataset.nm!==undefined){const n=t.dataset.nm,p=ls.get(K2+":pin:"+slug(n));return cloudOn&&!p?welcome(n):useProfile(n,p||"")}
+ if(t.id==="newu"){S=blank();PIN="";return welcome()}
+ if(t.id==="logout"){ls.set(K2+":pin:"+slug(S.name),null);ls.set(K2+":cur",null);S=blank();PIN="";return welcome()}
+ if(t.dataset.les)return start("les",t.dataset.les);
+ if(t.dataset.m)return start(t.dataset.m);
+ if(t.dataset.th)return theory(t.dataset.th);
+ if(t.id==="cp"){const c=toCode(),ta=document.getElementById("code"),m=document.getElementById("msg");ta.value=c;
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>m.textContent="Código copiado. Guárdalo en tus notas o envíatelo por WhatsApp.",()=>{ta.select();m.textContent="Selecciona y copia el código del cuadro."});return}
+ if(t.id==="load"){const m=document.getElementById("msg");try{fromCode(document.getElementById("code").value);render();document.getElementById("msg").textContent=`Progreso cargado: nivel ${plv(S.xp).n}.`}catch(x){m.textContent="Ese código no es válido. Revisa que esté completo."}return}
+ if(t.dataset.pt)return start("topic",t.dataset.pt);
+ if(t.id==="toq")return quiz();
+ if(t.dataset.t){const k=t.dataset.t;S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k];save();return render()}
+ if(t.dataset.o!==undefined)return answer(+t.dataset.o);
+ if(t.id==="all"){S.sel=S.sel.length===Object.keys(T).length?[]:Object.keys(T);save();return render()}
+ if(t.id==="reset"){if(t.dataset.sure){const n=S.name;S={...blank(),name:n};save();return render()}t.dataset.sure=1;t.textContent="Toca otra vez para confirmar";return}
+ if(t.id==="quit"){if(R&&R.mode==="les")tab="path";else if(R&&R.mode!=="les")tab=tab==="path"&&R.mode!=="topic"?"prac":tab;return render()}
+ if(t.id==="again"){const m=R.mode;if(m==="les"){const i=LES.findIndex(l=>l.id===R.topic);return start("les",passed(R.topic)&&i<LES.length-1?LES[i+1].id:R.topic)}return start(m==="err"&&!wrongIds().length?"quick":m,R.topic)}
+ if(t.id==="prev"){R.i--;return quiz()}
+ if(t.id==="next")return next();
+});
+document.addEventListener("keydown",e=>{
+ if(!R||R.done||!document.querySelector(".opts"))return;const k=e.key.toLowerCase(),m={a:0,b:1,c:2,d:3,1:0,2:1,3:2,4:3}[k];
+ if(m!==undefined){const q=R.qs[R.i];answer(q.o[m])}
+ else if(k==="enter"&&R.qs[R.i].a!==null){e.preventDefault();next()}
+});
+{const cur=ls.get(K2+":cur");if(cur&&names.includes(cur)){const pin=ls.get(K2+":pin:"+slug(cur));if(!cloudOn||pin){const p=ls.get(K2+":p:"+slug(cur));S={...blank(),...(p||{}),name:cur};PIN=pin||""}}}
+render();refreshCloud();
+}
+</script>
+</body>
+</html>
