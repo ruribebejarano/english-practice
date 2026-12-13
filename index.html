@@ -781,7 +781,7 @@ function welcome(pre=""){
  R=null;
  app.innerHTML=`<header class="top"><div class="in"><h1>English practice</h1><p>Bachillerato · Intermedio concluido · ${B.length} preguntas</p></div></header>
  <main class="wrap"><h2>Entra a tu perfil</h2><p class="note" style="margin-top:0">${cloudOn?"Escribe tu nombre y un PIN de 4 números. Con esos dos datos recuperas tu avance en cualquier celular o PC, sin correo ni contraseña.":"Solo tu nombre, sin contraseña ni correo. Tu avance queda guardado en este navegador."}</p>
- <form id="nf"><label class="fl" for="nm">Nombre</label><input id="nm" maxlength="30" autocomplete="username" placeholder="Ej. Ana Torres" value="${esc(pre)}">
+ <form id="nf"><label class="fl" for="nm">Nombre</label><input id="nm" maxlength="30" autocomplete="username" placeholder="Ej. Alvariño" value="${esc(pre)}">
  ${cloudOn?'<label class="fl" for="pin">PIN de 4 números</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="••••">':""}
  <button class="btn" style="width:100%;margin-top:14px">Entrar</button><p id="wmsg" class="note" role="status"></p></form>
  ${cloudOn?'<p class="note">¿Primera vez? Elige un nombre y un PIN nuevos y se crea tu perfil. Anota tu PIN: no se puede recuperar.</p>':""}
